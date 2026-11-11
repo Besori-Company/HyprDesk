@@ -125,16 +125,11 @@ jobs:
         with:
           name: "HyprDesk ${{ github.ref_name }}"
           body: |
-            ## Installation / Instalación
+            ## Installation
 
             **Quick install (all distros):**
             ```bash
             curl -fsSL https://raw.githubusercontent.com/Besori-Company/HyprDesk/main/scripts/install.sh | bash
-            ```
-
-            **Arch / Manjaro (AUR):**
-            ```bash
-            yay -S hyprdesk
             ```
 
             **Debian / Ubuntu:**
