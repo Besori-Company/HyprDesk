@@ -1,5 +1,5 @@
-// Update check — queries GitHub releases API and compares with the current version.
-// Comprobación de actualizaciones — consulta la API de releases de GitHub y compara con la versión actual.
+// Update check against the latest GitHub release.
+// Comprobación de actualizaciones contra la última release de GitHub.
 
 use std::time::Duration;
 
@@ -22,12 +22,17 @@ pub async fn check_latest_version() -> Option<String> {
 }
 
 fn is_newer(latest: &str) -> bool {
-    parse_ver(latest) > parse_ver(env!("CARGO_PKG_VERSION"))
+    parse_version(latest) > parse_version(env!("CARGO_PKG_VERSION"))
 }
 
-fn parse_ver(v: &str) -> (u32, u32, u32) {
-    let mut it = v.split('.').filter_map(|x| x.parse().ok());
-    (it.next().unwrap_or(0), it.next().unwrap_or(0), it.next().unwrap_or(0))
+// "1.2.3" -> (1, 2, 3)
+fn parse_version(version: &str) -> (u32, u32, u32) {
+    let mut numbers = version.split('.').filter_map(|part| part.parse().ok());
+    (
+        numbers.next().unwrap_or(0),
+        numbers.next().unwrap_or(0),
+        numbers.next().unwrap_or(0),
+    )
 }
 
 pub fn open_releases_page() {

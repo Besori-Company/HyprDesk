@@ -1,5 +1,5 @@
-// Entry point — answers terminal flags, then initializes the app and hands off to the UI layer.
-// Punto de entrada — responde a las opciones de terminal, inicializa la app y delega en la capa de UI.
+// Entry point: handles command-line flags, then starts the UI.
+// Punto de entrada: atiende las opciones de terminal y luego arranca la UI.
 
 mod backend;
 mod config;
@@ -10,12 +10,13 @@ const VERSION: &str = concat!("HyprDesk v", env!("CARGO_PKG_VERSION"));
 
 fn main() -> iced::Result {
     if let Some(arg) = std::env::args().nth(1) {
-        if arg == backend::night_daemon::FLAG {
+        // Internal: the night light daemon / Interno: el daemon de luz nocturna
+        if arg == backend::features::brightness::gamma_daemon::FLAG {
             let values: Vec<String> = std::env::args().skip(2).collect();
-            std::process::exit(backend::night_daemon::run(&values));
+            std::process::exit(backend::features::brightness::gamma_daemon::run(&values));
         }
-        // Help follows the language configured in the app / La ayuda sigue el idioma configurado en la app
-        i18n::set_lang(&config::load_config().app_lang);
+        // Help uses the app language / La ayuda usa el idioma de la app
+        i18n::set_language(&config::load_config().app_lang);
         match arg.as_str() {
             "-V" | "--version" => println!("{VERSION}"),
             "-h" | "--help" => println!("{}", help()),

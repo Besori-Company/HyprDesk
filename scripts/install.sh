@@ -193,12 +193,12 @@ msg "✓ Installed to $BIN/hyprdesk" "✓ Instalado en $BIN/hyprdesk"
 
 # Icon / Icono
 LOCAL_ICON=""
-[ -n "$SRC_DIR" ] && LOCAL_ICON="$SRC_DIR/hyprdesk/assets/icons/hyprdesk.png"
+[ -n "$SRC_DIR" ] && LOCAL_ICON="$SRC_DIR/assets/icons/hyprdesk.png"
 if [ -n "$LOCAL_ICON" ] && [ -f "$LOCAL_ICON" ]; then
     cp "$LOCAL_ICON" "$ICONS/hyprdesk.png"
 else
     ICON_TMP=$(mktemp --suffix=.png)
-    ICON_URL="https://raw.githubusercontent.com/$REPO/main/hyprdesk/assets/icons/hyprdesk.png"
+    ICON_URL="https://raw.githubusercontent.com/$REPO/main/assets/icons/hyprdesk.png"
     if command -v curl &>/dev/null; then
         curl -fsSL "$ICON_URL" -o "$ICON_TMP" 2>/dev/null || true
     elif command -v wget &>/dev/null; then

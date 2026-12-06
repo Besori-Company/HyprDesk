@@ -1,5 +1,5 @@
-// App configuration — loads and saves settings to ~/.config/hyprdesk/config.json.
-// Configuración de la app — carga y guarda ajustes en ~/.config/hyprdesk/config.json.
+// App settings, saved in ~/.config/hyprdesk/config.json.
+// Ajustes de la app, guardados en ~/.config/hyprdesk/config.json.
 
 use serde::{Deserialize, Serialize};
 use std::fs;
@@ -13,6 +13,9 @@ pub struct Config {
     pub app_lang: String,
     pub opacity_active: f64,
     pub opacity_inactive: f64,
+    pub dynamic_border_color: bool,
+    pub wallust_active: Vec<String>,
+    pub wallust_inactive: Vec<String>,
 }
 
 impl Default for Config {
@@ -24,6 +27,9 @@ impl Default for Config {
             app_lang: detect_system_lang(),
             opacity_active: 1.0,
             opacity_inactive: 0.9,
+            dynamic_border_color: false,
+            wallust_active: vec!["color4".into()],
+            wallust_inactive: vec!["color8".into()],
         }
     }
 }
@@ -57,28 +63,39 @@ pub fn startup_script() -> PathBuf {
 
 pub fn load_config() -> Config {
     let path = config_dir().join("config.json");
-    if path.exists() {
-        if let Ok(s) = fs::read_to_string(&path) {
-            if let Ok(c) = serde_json::from_str::<serde_json::Value>(&s) {
-                let def = Config::default();
-                return Config {
-                    brightness: c["brightness"].as_u64().unwrap_or(def.brightness as u64) as u32,
-                    night_mode: c["night_mode"].as_bool().unwrap_or(def.night_mode),
-                    night_temp: c["night_temp"].as_u64().unwrap_or(def.night_temp as u64) as u32,
-                    app_lang: c["app_lang"].as_str().unwrap_or(&def.app_lang).to_string(),
-                    opacity_active: c["opacity_active"].as_f64().unwrap_or(def.opacity_active),
-                    opacity_inactive: c["opacity_inactive"].as_f64().unwrap_or(def.opacity_inactive),
-                };
-            }
-        }
+    let json = fs::read_to_string(&path).unwrap_or_default();
+    if let Ok(saved) = serde_json::from_str::<serde_json::Value>(&json) {
+        let defaults = Config::default();
+        return Config {
+            brightness: saved["brightness"].as_u64().unwrap_or(defaults.brightness as u64) as u32,
+            night_mode: saved["night_mode"].as_bool().unwrap_or(defaults.night_mode),
+            night_temp: saved["night_temp"].as_u64().unwrap_or(defaults.night_temp as u64) as u32,
+            app_lang: saved["app_lang"].as_str().unwrap_or(&defaults.app_lang).to_string(),
+            opacity_active: saved["opacity_active"].as_f64().unwrap_or(defaults.opacity_active),
+            opacity_inactive: saved["opacity_inactive"].as_f64().unwrap_or(defaults.opacity_inactive),
+            dynamic_border_color: saved["dynamic_border_color"]
+                .as_bool()
+                .unwrap_or(defaults.dynamic_border_color),
+            wallust_active: string_list(&saved["wallust_active"]).unwrap_or(defaults.wallust_active),
+            wallust_inactive: string_list(&saved["wallust_inactive"]).unwrap_or(defaults.wallust_inactive),
+        };
     }
     Config::default()
 }
 
-pub fn save_config(cfg: &Config) {
+fn string_list(value: &serde_json::Value) -> Option<Vec<String>> {
+    let list: Vec<String> = value
+        .as_array()?
+        .iter()
+        .filter_map(|item| item.as_str().map(str::to_string))
+        .collect();
+    (!list.is_empty()).then_some(list)
+}
+
+pub fn save_config(config: &Config) {
     let dir = config_dir();
     let _ = fs::create_dir_all(&dir);
-    if let Ok(s) = serde_json::to_string_pretty(cfg) {
-        let _ = fs::write(dir.join("config.json"), s);
+    if let Ok(json) = serde_json::to_string_pretty(config) {
+        let _ = fs::write(dir.join("config.json"), json);
     }
 }

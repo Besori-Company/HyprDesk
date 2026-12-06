@@ -38,7 +38,7 @@ package() {
     install -Dm755 "target/release/hyprdesk" \
         "$pkgdir/usr/bin/hyprdesk"
 
-    install -Dm644 "hyprdesk/assets/icons/hyprdesk.png" \
+    install -Dm644 "assets/icons/hyprdesk.png" \
         "$pkgdir/usr/share/icons/hicolor/256x256/apps/hyprdesk.png"
 
     install -Dm644 pkg/hyprdesk.desktop \

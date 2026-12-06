@@ -1,13 +1,7 @@
-// Backend modules — system-level logic for display, monitors, opacity and profile.
-// Módulos de backend — lógica de sistema para pantalla, monitores, opacidad y perfil.
+// Backend: system logic, no UI.
+// Backend: lógica del sistema, sin UI.
 
-pub mod display;
-pub mod hyprconf;
-#[cfg(test)]
-mod live_tests;
-pub mod migrate;
-pub mod monitors;
-pub mod night_daemon;
-pub mod opacity;
-pub mod profile;
-pub mod update;
+// Shared by several features / Lo que comparten varias funciones
+pub mod common;
+// One per settings page / Una por página de ajustes
+pub mod features;
