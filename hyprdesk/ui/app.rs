@@ -342,7 +342,7 @@ impl App {
                 };
 
                 button(
-                    row![
+                    sunken_pill(active, row![
                         container(
                             svg(svg::Handle::from_memory(icon_bytes))
                                 .width(14)
@@ -371,31 +371,22 @@ impl App {
                         }),
                     ]
                     .spacing(10)
-                    .align_y(Alignment::Center),
+                    .align_y(Alignment::Center)
+                    .into()),
                 )
                 .width(Length::Fill)
-                .padding(padding(5.0, 12.0, 5.0, 6.0))
-                // Active page: raised white pill / Página activa: píldora blanca elevada
+                .padding(0)
                 .style(move |_, status| button::Style {
-                    background: Some(iced::Background::Color(if active {
-                        CARD
-                    } else if matches!(status, button::Status::Hovered) {
-                        color_with_alpha(TEXT, 0.05)
-                    } else {
-                        Color::TRANSPARENT
-                    })),
+                    background: Some(iced::Background::Color(
+                        if !active && matches!(status, button::Status::Hovered) {
+                            color_with_alpha(TEXT, 0.05)
+                        } else {
+                            Color::TRANSPARENT
+                        },
+                    )),
                     border: iced::Border {
                         radius: 20.0.into(),
                         ..Default::default()
-                    },
-                    shadow: if active {
-                        iced::Shadow {
-                            color: Color::from_rgba8(0, 0, 0, 0.12),
-                            offset: iced::Vector::new(0.0, 1.0),
-                            blur_radius: 3.0,
-                        }
-                    } else {
-                        iced::Shadow::default()
                     },
                     text_color,
                     ..Default::default()
@@ -405,7 +396,7 @@ impl App {
             })
             .collect();
 
-        let nav_col = column(nav_items).spacing(2).padding(padding(8.0, 8.0, 8.0, 8.0));
+        let nav_col = column(nav_items).spacing(6).padding(padding(8.0, 8.0, 8.0, 8.0));
 
         let footer_col: Vec<Element<_>> = vec![
             text(concat!("v", env!("CARGO_PKG_VERSION")))
@@ -499,5 +490,63 @@ impl App {
                 danger: iced::Color::from_rgb8(0xE7, 0x4C, 0x3C),
             },
         )
+    }
+}
+
+// Sunken pill for the active page / Píldora hundida para la página activa
+const NAV_ITEM_HEIGHT: f32 = 38.0;
+
+fn sunken_pill<'a, Message: 'a>(active: bool, content: Element<'a, Message>) -> Element<'a, Message> {
+    let content = container(content)
+        .padding(padding(5.0, 12.0, 5.0, 6.0))
+        .height(NAV_ITEM_HEIGHT)
+        .align_y(Alignment::Center)
+        .width(Length::Fill);
+    if !active {
+        return content.into();
+    }
+    iced::widget::stack![
+        iced::widget::canvas(InsetShadow).width(Length::Fill).height(NAV_ITEM_HEIGHT),
+        content,
+    ]
+    .into()
+}
+
+struct InsetShadow;
+
+impl<Message> iced::widget::canvas::Program<Message> for InsetShadow {
+    type State = ();
+
+    fn draw(
+        &self,
+        _state: &(),
+        renderer: &iced::Renderer,
+        _theme: &Theme,
+        bounds: iced::Rectangle,
+        _cursor: iced::mouse::Cursor,
+    ) -> Vec<iced::widget::canvas::Geometry> {
+        use iced::widget::canvas::{Frame, Path, Stroke};
+        use iced::{Point, Size};
+
+        let mut frame = Frame::new(renderer, bounds.size());
+        let pill = |inset: f32| {
+            let size = Size::new(bounds.width - inset * 2.0, bounds.height - inset * 2.0);
+            Path::rounded_rectangle(Point::new(inset, inset), size, (size.height / 2.0).max(0.0).into())
+        };
+
+        frame.fill(&pill(0.0), color_with_alpha(TEXT, 0.02));
+        
+        const STEPS: usize = 5;
+        for step in 0..STEPS {
+            let fade = 1.0 - step as f32 / STEPS as f32;
+            frame.stroke(
+                &pill(0.5 + step as f32),
+                Stroke::default()
+                    .with_width(1.0)
+                    .with_color(color_with_alpha(TEXT, 0.035 * fade * fade)),
+            );
+        }
+
+        vec![frame.into_geometry()]
     }
 }
