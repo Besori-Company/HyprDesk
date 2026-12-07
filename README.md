@@ -5,7 +5,12 @@
 </p>
 
 <p align="center">
-  A clean, native settings panel for <a href="https://hyprland.org">Hyprland</a>
+  <strong>HyprDesk by Besori</strong> is a native control center for <a href="https://hyprland.org">Hyprland</a>, written in Rust.<br>
+  Adjust brightness, night mode, monitors, window opacity, appearance and your user profile without editing config files.
+</p>
+
+<p align="center">
+  <a href="https://en.besoricompany.com/pages/hyprdesk.html">besoricompany.com</a>
 </p>
 
 <p align="center">
