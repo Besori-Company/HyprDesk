@@ -3,7 +3,7 @@
 
 use crate::backend::common::WindowState;
 use crate::backend::common::hyprland::{self, Reload};
-use crate::config::hypr_dir;
+use crate::config::{home_dir, hypr_dir};
 use std::collections::HashMap;
 use std::fs;
 use std::path::PathBuf;
@@ -177,39 +177,66 @@ pub fn set_border_gradient(window: WindowState, colors: &[String], angle: u32) -
 
 // ── Wallust (wallpaper colors) / Wallust (colores del fondo) ──
 
-fn wallust_colors_path() -> PathBuf {
-    hypr_dir().join("wallust").join("wallust-hyprland.conf")
+fn wallust_targets() -> Vec<PathBuf> {
+    let config_dir = std::env::var_os("XDG_CONFIG_HOME")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| home_dir().join(".config"));
+    let Ok(content) = fs::read_to_string(config_dir.join("wallust").join("wallust.toml")) else {
+        return Vec::new();
+    };
+    let pattern = regex::Regex::new(r#"(?m)^\s*([\w-]+)(?:\.target\s*=|\s*=\s*\{[^}\n]*\btarget\s*=)\s*['"]([^'"]+)['"]"#)
+        .expect("valid regex");
+    let mut targets: Vec<(bool, PathBuf)> = pattern
+        .captures_iter(&content)
+        .map(|found| {
+            let path = expand_home(&found[2]);
+            let is_hypr = found[1].contains("hypr") || found[2].contains("hypr");
+            (is_hypr, path)
+        })
+        .collect();
+    targets.sort_by_key(|(is_hypr, _)| !is_hypr);
+    targets.into_iter().map(|(_, path)| path).collect()
+}
+
+fn expand_home(path: &str) -> PathBuf {
+    match path.strip_prefix("~/") {
+        Some(rest) => home_dir().join(rest),
+        None => PathBuf::from(path),
+    }
+}
+
+// First file with a palette / Primer archivo con paleta
+fn wallust_colors_path() -> Option<PathBuf> {
+    wallust_targets()
+        .into_iter()
+        .chain([
+            hypr_dir().join("wallust").join("wallust-hyprland.conf"),
+            home_dir().join(".cache").join("wal").join("colors.json"),
+        ])
+        .find(|path| parse_palette(&fs::read_to_string(path).unwrap_or_default()).len() >= 8)
 }
 
 pub fn wallust_available() -> bool {
-    wallust_colors_path().exists()
+    wallust_colors_path().is_some()
 }
 
 pub fn wallust_mtime() -> Option<SystemTime> {
-    fs::metadata(wallust_colors_path()).ok()?.modified().ok()
+    fs::metadata(wallust_colors_path()?).ok()?.modified().ok()
 }
 
-fn read_wallust_colors() -> HashMap<String, String> {
+// Any common template format / Cualquier formato de plantilla habitual
+fn parse_palette(content: &str) -> HashMap<usize, String> {
+    let pattern = regex::Regex::new(
+        r#"(?i)\bcolor(\d{1,2})\b["']?\s*[:=]?\s*["']?(?:#|rgba?\(|0x[0-9a-f]{2})([0-9a-f]{6})"#,
+    )
+    .expect("valid regex");
     let mut colors = HashMap::new();
-    let Ok(content) = fs::read_to_string(wallust_colors_path()) else {
-        return colors;
-    };
-    for line in content.lines() {
-        let Some(rest) = line.trim().strip_prefix('$') else {
+    for found in pattern.captures_iter(content) {
+        let Ok(index) = found[1].parse::<usize>() else {
             continue;
         };
-        let Some((name, value)) = rest.split_once('=') else {
-            continue;
-        };
-        let Some(hex) = value
-            .trim()
-            .strip_prefix("rgb(")
-            .and_then(|rest| rest.strip_suffix(')'))
-        else {
-            continue;
-        };
-        if hyprland::valid_hex_color(hex) {
-            colors.insert(name.trim().to_lowercase(), hex.to_lowercase());
+        if index < 16 {
+            colors.entry(index).or_insert_with(|| found[2].to_lowercase());
         }
     }
     colors
@@ -217,13 +244,12 @@ fn read_wallust_colors() -> HashMap<String, String> {
 
 // Wallpaper palette / Paleta del fondo
 pub fn wallust_palette() -> Vec<(String, String)> {
-    let mut colors = read_wallust_colors();
+    let content = wallust_colors_path()
+        .and_then(|path| fs::read_to_string(path).ok())
+        .unwrap_or_default();
+    let mut colors = parse_palette(&content);
     (0..16)
-        .filter_map(|index| {
-            let slot = format!("color{index}");
-            let hex = colors.remove(&slot)?;
-            Some((slot, hex))
-        })
+        .filter_map(|index| Some((format!("color{index}"), colors.remove(&index)?)))
         .collect()
 }
 
@@ -254,4 +280,31 @@ pub fn set_system_theme(dark: bool) -> bool {
         .output()
         .map(|output| output.status.success())
         .unwrap_or(false)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::parse_palette;
+
+    #[test]
+    fn reads_the_usual_template_formats() {
+        let samples = [
+            "$color0 = rgb(FAFFFF)\n$color1 = rgba(465f5fff)",
+            "color0 #fafffF\ncolor1   #465F5F",
+            r##"{"colors": {"color0": "#faffff", "color1": "#465f5f"}}"##,
+            "@define-color color0 #faffff;\n@define-color color1 #465f5f;",
+            "--color0: 0xfffaffff;\n--color1: 0xff465f5f;",
+        ];
+        for sample in samples {
+            let colors = parse_palette(sample);
+            assert_eq!(colors.get(&0).map(String::as_str), Some("faffff"), "{sample}");
+            assert_eq!(colors.get(&1).map(String::as_str), Some("465f5f"), "{sample}");
+        }
+    }
+
+    #[test]
+    fn ignores_other_color_names() {
+        let colors = parse_palette("active_border_color #ff0000\nbackground #00ff00\ncolor16 #0000ff");
+        assert!(colors.is_empty());
+    }
 }
