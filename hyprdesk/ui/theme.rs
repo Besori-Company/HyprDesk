@@ -392,7 +392,7 @@ pub fn input_style(_theme: &iced::Theme, status: iced::widget::text_input::Statu
             radius: 8.0.into(),
         },
         placeholder: SUBTEXT,
-        value: TEXT,
+        value: if matches!(status, iced::widget::text_input::Status::Disabled) { SUBTEXT } else { TEXT },
         selection: color_with_alpha(ACCENT, 0.3),
         icon: TEXT,
     }

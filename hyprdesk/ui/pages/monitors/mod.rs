@@ -163,8 +163,9 @@ impl Monitors {
         let old_mode = monitors_backend::current_mode(monitor);
         let (old_x, old_y, old_scale, old_transform) = (monitor.x, monitor.y, monitor.scale, monitor.transform as u32);
 
-        let new_x = self.x_input.parse::<i32>().unwrap_or(old_x);
-        let new_y = self.y_input.parse::<i32>().unwrap_or(old_y);
+        let movable = self.monitors.len() > 1;
+        let new_x = if movable { self.x_input.parse::<i32>().unwrap_or(old_x) } else { old_x };
+        let new_y = if movable { self.y_input.parse::<i32>().unwrap_or(old_y) } else { old_y };
         let new_scale = SCALE_PRESETS[self.scale_index.min(SCALE_PRESETS.len().saturating_sub(1))];
         let new_transform = self.transform_index as u32;
 
@@ -385,11 +386,13 @@ impl Monitors {
         );
 
         // Position / Posición
+        // With a single screen the position stays put / Con una sola pantalla la posición no se cambia
+        let movable = self.monitors.len() > 1;
         let coordinate_input = |label: &'static str, value: &'a str, on_input: fn(String) -> Message| {
             row![
                 text(label).size(12).color(SUBTEXT),
                 text_input("0", value)
-                    .on_input(on_input)
+                    .on_input_maybe(movable.then_some(on_input))
                     .on_submit(Message::Apply)
                     .width(80)
                     .style(input_style)

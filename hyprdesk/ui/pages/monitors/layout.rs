@@ -168,6 +168,11 @@ impl canvas::Program<Message> for MonitorCanvas {
                 state.view = fit_to_canvas(&self.monitors, &positions, bounds.width as f64, bounds.height as f64);
 
                 let name = monitor_at(&self.monitors, &positions, cursor_position, state.view)?;
+
+                if self.monitors.len() <= 1 {
+                    return (name != self.selected).then(|| canvas::Action::publish(Message::CanvasSelected(name)));
+                }
+                
                 let position = positions[&name];
                 state.drag = Some(DragState {
                     name: name.clone(),
@@ -192,11 +197,12 @@ impl canvas::Program<Message> for MonitorCanvas {
                 let scale = state.view.scale;
                 let moved_x = (cursor_position.x - drag.cursor_start.x) as f64 / scale;
                 let moved_y = (cursor_position.y - drag.cursor_start.y) as f64 / scale;
-                let x = (drag.position_start.0 as f64 + moved_x).round() as i32;
-                let y = (drag.position_start.1 as f64 + moved_y).round() as i32;
+                let x = clamp_coordinate((drag.position_start.0 as f64 + moved_x).round() as i32);
+                let y = clamp_coordinate((drag.position_start.1 as f64 + moved_y).round() as i32);
                 let name = drag.name.clone();
 
-                let snapped = snap_to_edges(&self.monitors, &state.live_positions, &name, x, y, scale);
+                let (x, y) = snap_to_edges(&self.monitors, &state.live_positions, &name, x, y, scale);
+                let snapped = (clamp_coordinate(x), clamp_coordinate(y));
                 if let Some(drag) = &mut state.drag {
                     drag.last_position = snapped;
                 }
@@ -216,6 +222,7 @@ impl canvas::Program<Message> for MonitorCanvas {
                     drag.position_start,
                 );
                 state.live_positions.clear();
+                let (x, y) = (clamp_coordinate(x), clamp_coordinate(y));
                 Some(canvas::Action::publish(Message::Moved(drag.name, x, y)))
             }
 
@@ -233,6 +240,11 @@ impl canvas::Program<Message> for MonitorCanvas {
 }
 
 // ── Canvas helpers / Utilidades del lienzo ───────────────────
+
+// Same range the X/Y inputs allow / El mismo rango que permiten los campos X/Y
+fn clamp_coordinate(value: i32) -> i32 {
+    value.clamp(-super::MAX_COORDINATE, super::MAX_COORDINATE)
+}
 
 // Scale and center the whole layout in the canvas / Escala y centra toda la disposición en el lienzo
 fn fit_to_canvas(monitors: &[Monitor], positions: &Positions, canvas_width: f64, canvas_height: f64) -> CanvasView {
