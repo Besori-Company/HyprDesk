@@ -9,15 +9,15 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Rust-2024-4A90D9?style=flat-square&color=4A90D9"/>
-  <img src="https://img.shields.io/badge/iced-0.14-4A90D9?style=flat-square&color=4A90D9"/>
-  <img src="https://img.shields.io/badge/Hyprland-4A90D9?style=flat-square&color=4A90D9"/>
-  <img src="https://img.shields.io/badge/Licencia-MIT%20%2B%20Commons%20Clause-4A90D9?style=flat-square&color=4A90D9"/>
+  <img src="https://img.shields.io/badge/Rust-2024-3577B1?style=flat-square&color=3577B1"/>
+  <img src="https://img.shields.io/badge/iced-0.14-3577B1?style=flat-square&color=3577B1"/>
+  <img src="https://img.shields.io/badge/Hyprland-3577B1?style=flat-square&color=3577B1"/>
+  <img src="https://img.shields.io/badge/Licencia-MIT%20%2B%20Commons%20Clause-3577B1?style=flat-square&color=3577B1"/>
 </p>
 
 ---
 
-## Funcionalidades
+## <img src="icons/grid.svg" width="32" align="absmiddle" alt=""> Funcionalidades
 
 ### Brillo
 Controla el brillo de tu pantalla en tiempo real. Detecta automáticamente el mejor método disponible (`brightnessctl` o ajuste gamma), y puede restaurar el último valor en cada arranque mediante `exec-once`.
@@ -37,6 +37,14 @@ Ajusta la transparencia de las ventanas sin editar tus propios archivos de confi
 - Opacidad global para ventanas activas e inactivas
 - Overrides por aplicación, elige entre las apps abiertas o escribe la clase manualmente
 
+### Apariencia
+Cambia el aspecto de tu escritorio, con una vista previa de las ventanas en vivo:
+- Tema claro / oscuro de GTK y Qt en todo el sistema
+- Grosor del borde, redondeo de esquinas y espacio entre ventanas
+- Color del borde activo e inactivo, de un solo color o un degradado de hasta 4 colores con cualquier ángulo
+- Colores del fondo de pantalla con `wallust`: los bordes siguen la paleta de tu fondo, mezclada con colores fijos si quieres
+- Desenfoque, sombras y atenuado de las ventanas inactivas
+
 ### Perfil
 Personaliza tu entorno de escritorio:
 - Cambia tu foto de perfil con herramienta de recorte integrada
@@ -46,13 +54,10 @@ Personaliza tu entorno de escritorio:
 
 ---
 
-## Capturas
+## <img src="icons/image.svg" width="32" align="absmiddle" alt=""> Capturas
 
-### Brillo
-![Brillo](screenshots/es/brightness.png)
-
-### Modo noche
-![Modo noche](screenshots/es/night.png)
+### Brillo y modo noche
+![Brillo y modo noche](screenshots/es/brightness.png)
 
 ### Monitores
 ![Monitores](screenshots/es/monitors.png)
@@ -60,12 +65,15 @@ Personaliza tu entorno de escritorio:
 ### Opacidad
 ![Opacidad](screenshots/es/opacity.png)
 
+### Apariencia
+![Apariencia](screenshots/es/appearance.png)
+
 ### Perfil
 ![Perfil](screenshots/es/profile.png)
 
 ---
 
-## Instalación
+## <img src="icons/download.svg" width="32" align="absmiddle" alt=""> Instalación
 
 ### Instalación rápida (todas las distros)
 
@@ -126,7 +134,7 @@ Requiere la cadena de herramientas Rust (`rustup`) y una GPU con soporte Vulkan.
 - `glib2` (`gdbus`): AccountsService D-Bus para avatar y nombre de usuario
 - `accountsservice`: Daemon del sistema para la gestión de cuentas de usuario (avatar y nombre)
 
-## Desinstalación
+## <img src="icons/trash.svg" width="32" align="absmiddle" alt=""> Desinstalación
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/Besori-Company/HyprDesk/main/scripts/uninstall.sh | bash
@@ -136,12 +144,12 @@ O si tienes el repositorio clonado: `./scripts/uninstall.sh`
 
 ---
 
-## Compatibilidad
+## <img src="icons/check.svg" width="32" align="absmiddle" alt=""> Compatibilidad
 
 Probado en Fedora Linux 44 y Ubuntu 26.04 con Hyprland 0.56.2, tanto con `hyprland.conf` como con `hyprland.lua`. Los ajustes se aplican en vivo mediante `hyprctl` y se guardan en el fichero propio de HyprDesk, `~/.config/hypr/hyprdesk.conf` (o `hyprdesk.lua`), cargado con una sola línea al final de tu config. Tus propios archivos no se reescriben (solo una vez, con copia de seguridad, para traer lo que escribieron versiones anteriores), y un cambio que Hyprland rechace se deshace automáticamente.
 
 ---
 
-## Licencia
+## <img src="icons/file.svg" width="32" align="absmiddle" alt=""> Licencia
 
 [MIT + Commons Clause](LICENSE.es.md)

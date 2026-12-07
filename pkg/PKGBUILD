@@ -2,7 +2,7 @@
 pkgname=hyprdesk
 pkgver=1.0.6
 pkgrel=1
-pkgdesc="Desktop control panel for Hyprland — brightness, night mode, monitors, opacity and profile"
+pkgdesc="Desktop control panel for Hyprland — brightness, night mode, monitors, opacity, appearance and profile"
 arch=('x86_64' 'aarch64')
 url="https://github.com/Besori-Company/HyprDesk"
 license=('LicenseRef-MIT-Commons-Clause')

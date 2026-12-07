@@ -9,15 +9,15 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Rust-2024-4A90D9?style=flat-square&color=4A90D9"/>
-  <img src="https://img.shields.io/badge/iced-0.14-4A90D9?style=flat-square&color=4A90D9"/>
-  <img src="https://img.shields.io/badge/Hyprland-4A90D9?style=flat-square&color=4A90D9"/>
-  <img src="https://img.shields.io/badge/License-MIT%20%2B%20Commons%20Clause-4A90D9?style=flat-square&color=4A90D9"/>
+  <img src="https://img.shields.io/badge/Rust-2024-3577B1?style=flat-square&color=3577B1"/>
+  <img src="https://img.shields.io/badge/iced-0.14-3577B1?style=flat-square&color=3577B1"/>
+  <img src="https://img.shields.io/badge/Hyprland-3577B1?style=flat-square&color=3577B1"/>
+  <img src="https://img.shields.io/badge/License-MIT%20%2B%20Commons%20Clause-3577B1?style=flat-square&color=3577B1"/>
 </p>
 
 ---
 
-## Features
+## <img src="docs/icons/grid.svg" width="32" align="absmiddle" alt=""> Features
 
 ### Brightness
 Control your screen brightness in real time. Automatically detects the best available method (`brightnessctl` or gamma fallback), and can restore the last value on every boot via `exec-once`.
@@ -37,6 +37,14 @@ Fine-tune window transparency without editing your own config files:
 - Global opacity for active and inactive windows
 - Per-app overrides, pick from open windows or type a class manually
 
+### Appearance
+Change how your desktop looks, with a live window preview:
+- System-wide light / dark theme for GTK and Qt
+- Border size, corner rounding and gaps between windows
+- Active and inactive border colors, as a single color or a gradient of up to 4 colors with any angle
+- Wallpaper colors with `wallust`: borders follow your wallpaper's palette, mixed with fixed colors if you like
+- Blur, shadows and dimming of inactive windows
+
 ### Profile
 Personalise your desktop environment:
 - Change your avatar with a built-in crop tool
@@ -46,13 +54,10 @@ Personalise your desktop environment:
 
 ---
 
-## Screenshots
+## <img src="docs/icons/image.svg" width="32" align="absmiddle" alt=""> Screenshots
 
-### Brightness
-![Brightness](docs/screenshots/en/brightness.png)
-
-### Night mode
-![Night mode](docs/screenshots/en/night.png)
+### Brightness & night mode
+![Brightness & night mode](docs/screenshots/en/brightness.png)
 
 ### Monitors
 ![Monitors](docs/screenshots/en/monitors.png)
@@ -60,12 +65,15 @@ Personalise your desktop environment:
 ### Opacity
 ![Opacity](docs/screenshots/en/opacity.png)
 
+### Appearance
+![Appearance](docs/screenshots/en/appearance.png)
+
 ### Profile
 ![Profile](docs/screenshots/en/profile.png)
 
 ---
 
-## Installation
+## <img src="docs/icons/download.svg" width="32" align="absmiddle" alt=""> Installation
 
 ### Quick install (all distros)
 
@@ -126,7 +134,7 @@ Requires a Rust toolchain (`rustup`) and a GPU with Vulkan support.
 - `glib2` (`gdbus`): AccountsService D-Bus for avatar and display name
 - `accountsservice`: System daemon for user account management (avatar and display name)
 
-## Uninstall
+## <img src="docs/icons/trash.svg" width="32" align="absmiddle" alt=""> Uninstall
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/Besori-Company/HyprDesk/main/scripts/uninstall.sh | bash
@@ -136,12 +144,12 @@ Or if you have the repo cloned: `./scripts/uninstall.sh`
 
 ---
 
-## Compatibility
+## <img src="docs/icons/check.svg" width="32" align="absmiddle" alt=""> Compatibility
 
 Tested on Fedora Linux 44 and Ubuntu 26.04 with Hyprland 0.56.2, with both `hyprland.conf` and `hyprland.lua` configs. Settings are applied live via `hyprctl` and saved to HyprDesk's own file, `~/.config/hypr/hyprdesk.conf` (or `hyprdesk.lua`), loaded by one line at the end of your config. Your own files are not rewritten (only once, with a backup, to move over what older versions wrote), and a change Hyprland rejects is rolled back automatically.
 
 ---
 
-## License
+## <img src="docs/icons/file.svg" width="32" align="absmiddle" alt=""> License
 
 [MIT + Commons Clause](LICENSE.md)
