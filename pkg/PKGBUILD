@@ -1,6 +1,6 @@
 # Maintainer: Besori <https://github.com/Besori-Company>
 pkgname=hyprdesk
-pkgver=1.1.0
+pkgver=1.1.1
 pkgrel=1
 pkgdesc="Control center for Hyprland: brightness, night mode, monitors and appearance"
 arch=('x86_64' 'aarch64')
@@ -23,7 +23,7 @@ options=(!lto !debug)
 
 source=("$pkgname-$pkgver.tar.gz::https://github.com/Besori-Company/HyprDesk/archive/v$pkgver.tar.gz")
 # Regenerate after tagging the release / Regenerar tras etiquetar la release: makepkg -g
-sha256sums=('5b6576f74c6e4ee5a296464468c6833062729f9b076d793f5db144d02389466d')
+sha256sums=('cda77e9572b937543789cb7d053eef26e616937269c17e8d28b3b648f3ecda7d')
 
 prepare() {
     cd "HyprDesk-$pkgver"
