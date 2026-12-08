@@ -111,7 +111,18 @@ sudo dpkg -i hyprdesk_amd64.deb
 
 ---
 
-### Fedora / RHEL
+### Fedora (Copr)
+
+```bash
+sudo dnf copr enable besori/hyprdesk
+sudo dnf install hyprdesk
+```
+
+Updates arrive with `sudo dnf upgrade`.
+
+---
+
+### Fedora / RHEL (.rpm)
 
 ```bash
 sudo dnf install https://github.com/Besori-Company/HyprDesk/releases/latest/download/hyprdesk_x86_64.rpm
