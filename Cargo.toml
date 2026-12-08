@@ -1,11 +1,17 @@
 [package]
 name = "hyprdesk"
-version = "1.1.0"
+version = "1.1.1"
 edition = "2024"
 description = "HyprDesk by Besori: control center for Hyprland — brightness, night mode, monitors and appearance"
 license-file = "LICENSE.md"
 homepage = "https://en.besoricompany.com/pages/hyprdesk.html"
 repository = "https://github.com/Besori-Company/HyprDesk"
+readme = "README.md"
+authors = ["Besori Company"]
+keywords = ["hyprland", "wayland", "settings", "brightness", "monitors"]
+categories = ["gui", "config"]
+# Kept out of the crates.io package / Fuera del paquete de crates.io
+exclude = [".github/", "docs/screenshots/", "pkg/PKGBUILD", "scripts/build.sh", "rustfmt.toml"]
 
 [[bin]]
 name = "hyprdesk"
