@@ -497,56 +497,51 @@ impl App {
 const NAV_ITEM_HEIGHT: f32 = 38.0;
 
 fn sunken_pill<'a, Message: 'a>(active: bool, content: Element<'a, Message>) -> Element<'a, Message> {
-    let content = container(content)
-        .padding(padding(5.0, 12.0, 5.0, 6.0))
-        .height(NAV_ITEM_HEIGHT)
-        .align_y(Alignment::Center)
-        .width(Length::Fill);
+    const STEPS: usize = 5;
     if !active {
-        return content.into();
+        return container(content)
+            .padding(padding(5.0, 12.0, 5.0, 6.0))
+            .height(NAV_ITEM_HEIGHT)
+            .align_y(Alignment::Center)
+            .width(Length::Fill)
+            .into();
     }
-    iced::widget::stack![
-        iced::widget::canvas(InsetShadow).width(Length::Fill).height(NAV_ITEM_HEIGHT),
-        content,
-    ]
-    .into()
+
+    let fill_color = mix(SIDEBAR, TEXT, 0.02);
+    let inner = STEPS as f32;
+    let mut pill: Element<'a, Message> = container(content)
+        .padding(padding(5.0 - inner, 12.0 - inner, 5.0 - inner, 6.0 - inner))
+        .height(Length::Fill)
+        .align_y(Alignment::Center)
+        .width(Length::Fill)
+        .into();
+    for step in (0..STEPS).rev() {
+        let fade = 1.0 - step as f32 / STEPS as f32;
+        let radius = (NAV_ITEM_HEIGHT / 2.0 - step as f32).max(0.0);
+        let fill = (step == 0).then_some(iced::Background::Color(fill_color));
+        pill = container(pill)
+            .padding(1)
+            .width(Length::Fill)
+            .height(if step == 0 {
+                Length::Fixed(NAV_ITEM_HEIGHT)
+            } else {
+                Length::Fill
+            })
+            .style(move |_| container::Style {
+                background: fill,
+                border: iced::Border {
+                    radius: radius.into(),
+                    width: 1.0,
+                    color: mix(fill_color, TEXT, 0.035 * fade * fade),
+                },
+                ..Default::default()
+            })
+            .into();
+    }
+    pill
 }
 
-struct InsetShadow;
-
-impl<Message> iced::widget::canvas::Program<Message> for InsetShadow {
-    type State = ();
-
-    fn draw(
-        &self,
-        _state: &(),
-        renderer: &iced::Renderer,
-        _theme: &Theme,
-        bounds: iced::Rectangle,
-        _cursor: iced::mouse::Cursor,
-    ) -> Vec<iced::widget::canvas::Geometry> {
-        use iced::widget::canvas::{Frame, Path, Stroke};
-        use iced::{Point, Size};
-
-        let mut frame = Frame::new(renderer, bounds.size());
-        let pill = |inset: f32| {
-            let size = Size::new(bounds.width - inset * 2.0, bounds.height - inset * 2.0);
-            Path::rounded_rectangle(Point::new(inset, inset), size, (size.height / 2.0).max(0.0).into())
-        };
-
-        frame.fill(&pill(0.0), color_with_alpha(TEXT, 0.02));
-        
-        const STEPS: usize = 5;
-        for step in 0..STEPS {
-            let fade = 1.0 - step as f32 / STEPS as f32;
-            frame.stroke(
-                &pill(0.5 + step as f32),
-                Stroke::default()
-                    .with_width(1.0)
-                    .with_color(color_with_alpha(TEXT, 0.035 * fade * fade)),
-            );
-        }
-
-        vec![frame.into_geometry()]
-    }
+fn mix(base: Color, over: Color, amount: f32) -> Color {
+    let blend = |a: f32, b: f32| a + (b - a) * amount;
+    Color::from_rgb(blend(base.r, over.r), blend(base.g, over.g), blend(base.b, over.b))
 }
