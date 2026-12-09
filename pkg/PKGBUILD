@@ -23,7 +23,7 @@ options=(!lto !debug)
 
 source=("$pkgname-$pkgver.tar.gz::https://github.com/Besori-Company/HyprDesk/archive/v$pkgver.tar.gz")
 # Regenerate after tagging the release / Regenerar tras etiquetar la release: makepkg -g
-sha256sums=('cda77e9572b937543789cb7d053eef26e616937269c17e8d28b3b648f3ecda7d')
+sha256sums=('ac25ad8ddc03c592f5a5601f9f8a0d471f742feccac3cef185bf21484c2d8e32')
 
 prepare() {
     cd "HyprDesk-$pkgver"
