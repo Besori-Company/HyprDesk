@@ -1,6 +1,6 @@
 # Maintainer: Besori <https://github.com/Besori-Company>
 pkgname=hyprdesk
-pkgver=1.1.1
+pkgver=1.1.2
 pkgrel=1
 pkgdesc="Control center for Hyprland: brightness, night mode, monitors and appearance"
 arch=('x86_64' 'aarch64')

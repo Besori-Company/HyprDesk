@@ -1,6 +1,6 @@
 pkgbase = hyprdesk
 	pkgdesc = Control center for Hyprland: brightness, night mode, monitors and appearance
-	pkgver = 1.1.1
+	pkgver = 1.1.2
 	pkgrel = 1
 	url = https://en.besoricompany.com/pages/hyprdesk.html
 	arch = x86_64
@@ -23,7 +23,7 @@ pkgbase = hyprdesk
 	optdepends = xdg-desktop-portal: file picker for the profile picture
 	options = !lto
 	options = !debug
-	source = hyprdesk-1.1.1.tar.gz::https://github.com/Besori-Company/HyprDesk/archive/v1.1.1.tar.gz
+	source = hyprdesk-1.1.2.tar.gz::https://github.com/Besori-Company/HyprDesk/archive/v1.1.2.tar.gz
 	sha256sums = cda77e9572b937543789cb7d053eef26e616937269c17e8d28b3b648f3ecda7d
 
 pkgname = hyprdesk

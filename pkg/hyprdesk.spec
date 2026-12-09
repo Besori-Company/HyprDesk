@@ -1,7 +1,7 @@
 %global debug_package %{nil}
 
 Name:           hyprdesk
-Version:        1.1.1
+Version:        1.1.2
 Release:        1%{?dist}
 Summary:        Control center for Hyprland
 
@@ -51,5 +51,9 @@ install -Dm644 pkg/hyprdesk.desktop %{buildroot}%{_datadir}/applications/hyprdes
 %{_datadir}/applications/hyprdesk.desktop
 
 %changelog
+* Wed Dec 09 2026 Besori Company - 1.1.2-1
+- Mirror monitors
+- Opaque sunken pill, same look on any GPU
+
 * Tue Dec 08 2026 Besori Company - 1.1.1-1
 - Initial COPR package
