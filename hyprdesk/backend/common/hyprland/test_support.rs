@@ -23,6 +23,7 @@ pub fn sample() -> HyprState {
             y: 0,
             scale: 1.0,
             transform: 3,
+            mirror: None,
         }],
         primary: Some("HDMI-A-2".into()),
         opacity_active: Some(0.95),

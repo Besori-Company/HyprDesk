@@ -91,6 +91,7 @@ fn monitor_from(captures: &regex::Captures) -> Option<MonitorRule> {
         y: captures[4].parse().ok()?,
         scale: captures[5].parse().ok()?,
         transform: captures[6].parse().ok()?,
+        mirror: None,
     })
 }
 

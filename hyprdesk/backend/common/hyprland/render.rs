@@ -39,23 +39,33 @@ fn mode_without_hz(mode: &str) -> &str {
 
 pub fn monitor_line(provider: Provider, rule: &MonitorRule) -> String {
     match provider {
-        Provider::Hyprlang => format!(
-            "monitor = {},{},{}x{},{},transform,{}",
-            rule.name,
-            mode_without_hz(&rule.mode),
-            rule.x,
-            rule.y,
-            format_decimal(rule.scale),
-            rule.transform
-        ),
-        Provider::Lua => format!(
-            "hl.monitor({{ output = {}, mode = {}, position = {}, scale = {}, transform = {} }})",
-            lua_string(&rule.name),
-            lua_string(mode_without_hz(&rule.mode)),
-            lua_string(&format!("{}x{}", rule.x, rule.y)),
-            format_decimal(rule.scale),
-            rule.transform
-        ),
+        Provider::Hyprlang => {
+            let mirror = rule.mirror.as_ref().map(|source| format!(",mirror,{source}")).unwrap_or_default();
+            format!(
+                "monitor = {},{},{}x{},{},transform,{}{mirror}",
+                rule.name,
+                mode_without_hz(&rule.mode),
+                rule.x,
+                rule.y,
+                format_decimal(rule.scale),
+                rule.transform
+            )
+        }
+        Provider::Lua => {
+            let mirror = rule
+                .mirror
+                .as_ref()
+                .map(|source| format!(", mirror = {}", lua_string(source)))
+                .unwrap_or_default();
+            format!(
+                "hl.monitor({{ output = {}, mode = {}, position = {}, scale = {}, transform = {}{mirror} }})",
+                lua_string(&rule.name),
+                lua_string(mode_without_hz(&rule.mode)),
+                lua_string(&format!("{}x{}", rule.x, rule.y)),
+                format_decimal(rule.scale),
+                rule.transform
+            )
+        }
     }
 }
 
@@ -373,6 +383,22 @@ mod tests {
              hl.on(\"hyprland.start\", function() hl.exec_cmd(\"/home/u/.config/hypr/hyprdesk-startup.sh\") end)\n"
         );
         assert!(!render(Provider::Lua, &sample()).contains("hl.keyword"));
+    }
+
+    #[test]
+    fn a_mirror_is_written_in_both_formats() {
+        let rule = MonitorRule {
+            mirror: Some("eDP-1".into()),
+            ..sample().monitors[0].clone()
+        };
+        assert_eq!(
+            monitor_line(Provider::Hyprlang, &rule),
+            "monitor = HDMI-A-1,1920x1080@60.00,-1920x0,1.00,transform,3,mirror,eDP-1"
+        );
+        assert_eq!(
+            monitor_line(Provider::Lua, &rule),
+            "hl.monitor({ output = \"HDMI-A-1\", mode = \"1920x1080@60.00\", position = \"-1920x0\", scale = 1.00, transform = 3, mirror = \"eDP-1\" })"
+        );
     }
 
     #[test]

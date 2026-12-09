@@ -88,7 +88,7 @@ fn live_full_round_trip() {
 
     let mon = monitors::connected_monitors().into_iter().next().expect("a monitor");
     let mode = monitors::current_mode(&mon);
-    monitors::apply_monitor_rules(vec![monitors::monitor_rule(&mon.name, &mode, 0, 0, 1.0, 0)]).unwrap();
+    monitors::apply_monitor_rules(vec![monitors::monitor_rule(&mon.name, &mode, (0, 0), 1.0, 0, None)]).unwrap();
     settle();
     let now = monitors::connected_monitors()
         .into_iter()
@@ -117,14 +117,14 @@ fn live_full_round_trip() {
 
     // Even with a bad mode, file and state match / Incluso con un modo inválido, fichero y estado coinciden
     let before = super::state::load_state();
-    let bad = monitors::apply_monitor_rules(vec![monitors::monitor_rule(&mon.name, "notamode", 0, 0, 1.0, 0)]);
+    let bad = monitors::apply_monitor_rules(vec![monitors::monitor_rule(&mon.name, "notamode", (0, 0), 1.0, 0, None)]);
     println!("bad mode: {bad:?}");
     if bad.is_err() {
         assert_eq!(super::state::load_state(), before);
     }
     assert_file_matches_state(provider);
 
-    monitors::apply_monitor_rules(vec![monitors::monitor_rule(&mon.name, &mode, 0, 0, 1.0, 0)]).unwrap();
+    monitors::apply_monitor_rules(vec![monitors::monitor_rule(&mon.name, &mode, (0, 0), 1.0, 0, None)]).unwrap();
     settle();
     assert!(
         errors().iter().all(|e| !e.contains(provider.managed_file_name())),

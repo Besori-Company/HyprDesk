@@ -394,6 +394,8 @@ mod tests {
             scale: 1.0,
             transform: 0,
             available_modes: Vec::new(),
+            mirror_of: "none".to_string(),
+            disabled: false,
         }
     }
 

@@ -46,9 +46,22 @@ pub struct Monitor {
     pub transform: i32,
     #[serde(default)]
     pub available_modes: Vec<String>,
+    // "none" or the monitor it mirrors / "none" o el monitor que replica
+    #[serde(default)]
+    pub mirror_of: String,
+    #[serde(default)]
+    pub disabled: bool,
 }
 
 impl Monitor {
+    // The monitor it shows the same as / El monitor del que muestra lo mismo
+    pub fn mirror_source(&self) -> Option<String> {
+        match self.mirror_of.as_str() {
+            "" | "none" => None,
+            source => Some(source.to_string()),
+        }
+    }
+
     // Size after scale and rotation / Tamaño tras escala y rotación
     pub fn logical_size(&self) -> (i32, i32) {
         let scale = if self.scale > 0.0 { self.scale } else { 1.0 };
@@ -72,7 +85,7 @@ pub fn overlapping_monitors(
     };
     monitors
         .iter()
-        .filter(|other| other.name != name)
+        .filter(|other| other.name != name && other.mirror_source().is_none())
         .filter(|other| {
             let (other_x, other_y) = positions.get(&other.name).copied().unwrap_or((other.x, other.y));
             let (other_width, other_height) = other.logical_size();
@@ -86,11 +99,16 @@ pub fn overlapping_monitors(
         .collect()
 }
 
+// With "all", so mirrored monitors show up too / Con "all", así salen también los replicados
 pub fn connected_monitors() -> Vec<Monitor> {
-    let Ok(output) = Command::new("hyprctl").args(["monitors", "-j"]).output() else {
+    let Ok(output) = Command::new("hyprctl").args(["monitors", "all", "-j"]).output() else {
         return Vec::new();
     };
-    serde_json::from_str(&String::from_utf8_lossy(&output.stdout)).unwrap_or_default()
+    let monitors: Vec<Monitor> = serde_json::from_str(&String::from_utf8_lossy(&output.stdout)).unwrap_or_default();
+    monitors
+        .into_iter()
+        .filter(|monitor| !monitor.disabled || monitor.mirror_source().is_some())
+        .collect()
 }
 
 // "1920x1080@60.00Hz" -> "1920×1080 @ 60 Hz"
@@ -131,7 +149,14 @@ pub fn closest_scale_index(value: f64) -> u32 {
         .unwrap_or(2)
 }
 
-pub fn monitor_rule(name: &str, mode: &str, x: i32, y: i32, scale: f64, transform: u32) -> MonitorRule {
+pub fn monitor_rule(
+    name: &str,
+    mode: &str,
+    (x, y): (i32, i32),
+    scale: f64,
+    transform: u32,
+    mirror: Option<String>,
+) -> MonitorRule {
     MonitorRule {
         name: name.to_string(),
         mode: mode.to_string(),
@@ -139,6 +164,7 @@ pub fn monitor_rule(name: &str, mode: &str, x: i32, y: i32, scale: f64, transfor
         y,
         scale,
         transform,
+        mirror,
     }
 }
 
@@ -210,6 +236,8 @@ mod tests {
             scale: 1.0,
             transform: 0,
             available_modes: Vec::new(),
+            mirror_of: "none".to_string(),
+            disabled: false,
         }
     }
 
@@ -272,6 +300,15 @@ mod tests {
         let (monitors, positions) = layout(vec![big, monitor("HDMI-A-1", 1920, 0, 1920, 1080)]);
         assert!(overlapping_monitors(&monitors, &positions, "DP-1", 0, 0).is_empty());
         assert_eq!(overlapping_monitors(&monitors, &positions, "DP-1", 1, 0), ["HDMI-A-1"]);
+    }
+
+    #[test]
+    fn a_mirrored_monitor_never_blocks_a_position() {
+        let (mut monitors, positions) = pair();
+        monitors[1].mirror_of = "DP-1".to_string();
+        assert!(overlapping_monitors(&monitors, &positions, "DP-1", 1920, 0).is_empty());
+        assert_eq!(monitors[1].mirror_source().as_deref(), Some("DP-1"));
+        assert_eq!(monitors[0].mirror_source(), None);
     }
 
     #[test]

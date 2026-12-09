@@ -30,6 +30,7 @@ pub enum Message {
     ModeChanged(String),
     ScaleChanged(usize),
     TransformChanged(usize),
+    MirrorChanged(Option<String>),
     XChanged(String),
     YChanged(String),
     Apply,
@@ -44,6 +45,7 @@ struct MonitorConfirm {
     old_y: i32,
     old_scale: f64,
     old_transform: u32,
+    old_mirror: Option<String>,
 }
 
 pub struct Monitors {
@@ -55,6 +57,7 @@ pub struct Monitors {
     mode: String,
     scale_index: usize,
     transform_index: usize,
+    mirror: Option<String>,
     x_input: String,
     y_input: String,
     confirm: Option<MonitorConfirm>,
@@ -71,13 +74,17 @@ fn sanitize_coordinate(input: &str) -> String {
     if negative { format!("-{digits}") } else { digits }
 }
 
+fn positions_of(monitors: &[Monitor]) -> Positions {
+    monitors
+        .iter()
+        .map(|monitor| (monitor.name.clone(), (monitor.x, monitor.y)))
+        .collect()
+}
+
 impl Monitors {
     pub fn new() -> Self {
         let monitors = monitors_backend::connected_monitors();
-        let positions = monitors
-            .iter()
-            .map(|monitor| (monitor.name.clone(), (monitor.x, monitor.y)))
-            .collect();
+        let positions = positions_of(&monitors);
         let mut page = Self {
             monitors,
             selected: 0,
@@ -85,6 +92,7 @@ impl Monitors {
             mode: String::new(),
             scale_index: 2,
             transform_index: 0,
+            mirror: None,
             x_input: "0".into(),
             y_input: "0".into(),
             confirm: None,
@@ -92,6 +100,36 @@ impl Monitors {
         };
         page.select(0);
         page
+    }
+
+    // Reads the monitors again, keeping the selected one / Vuelve a leer los monitores, manteniendo el elegido
+    fn reload(&mut self) {
+        let selected_name = self.monitors.get(self.selected).map(|monitor| monitor.name.clone());
+        self.monitors = monitors_backend::connected_monitors();
+        self.positions = positions_of(&self.monitors);
+        let index = selected_name
+            .and_then(|name| self.monitors.iter().position(|monitor| monitor.name == name))
+            .unwrap_or(0);
+        self.select(index);
+    }
+
+    // Monitors it can mirror, never another mirror / Monitores que puede replicar, nunca otra réplica
+    fn mirror_sources(&self) -> Vec<String> {
+        let Some(current) = self.monitors.get(self.selected) else {
+            return Vec::new();
+        };
+        let mirrored_by_others = self
+            .monitors
+            .iter()
+            .any(|other| other.mirror_source().as_deref() == Some(current.name.as_str()));
+        if mirrored_by_others {
+            return Vec::new();
+        }
+        self.monitors
+            .iter()
+            .filter(|other| other.name != current.name && other.mirror_source().is_none())
+            .map(|other| other.name.clone())
+            .collect()
     }
 
     // Fills the form with the chosen monitor / Rellena el formulario con el monitor elegido
@@ -107,6 +145,7 @@ impl Monitors {
             self.mode = monitors_backend::current_mode(monitor);
             self.scale_index = monitors_backend::closest_scale_index(monitor.scale) as usize;
             self.transform_index = monitor.transform as usize;
+            self.mirror = monitor.mirror_source();
             let (x, y) = self
                 .positions
                 .get(&monitor.name)
@@ -135,6 +174,7 @@ impl Monitors {
             Message::ModeChanged(mode) => self.mode = mode,
             Message::ScaleChanged(index) => self.scale_index = index,
             Message::TransformChanged(index) => self.transform_index = index,
+            Message::MirrorChanged(source) => self.mirror = source,
             Message::XChanged(text) => self.x_input = sanitize_coordinate(&text),
             Message::YChanged(text) => self.y_input = sanitize_coordinate(&text),
             Message::Apply => self.apply(shared),
@@ -162,8 +202,10 @@ impl Monitors {
         let name = monitor.name.clone();
         let old_mode = monitors_backend::current_mode(monitor);
         let (old_x, old_y, old_scale, old_transform) = (monitor.x, monitor.y, monitor.scale, monitor.transform as u32);
+        let old_mirror = monitor.mirror_source();
+        let new_mirror = self.mirror.clone();
 
-        let movable = self.monitors.len() > 1;
+        let movable = self.monitors.len() > 1 && self.mirror.is_none();
         let new_x = if movable { self.x_input.parse::<i32>().unwrap_or(old_x) } else { old_x };
         let new_y = if movable { self.y_input.parse::<i32>().unwrap_or(old_y) } else { old_y };
         let new_scale = SCALE_PRESETS[self.scale_index.min(SCALE_PRESETS.len().saturating_sub(1))];
@@ -179,7 +221,12 @@ impl Monitors {
             preview.scale = new_scale;
             preview.transform = new_transform as i32;
         }
-        let clashes = monitors_backend::overlapping_monitors(&preview_layout, &self.positions, &name, new_x, new_y);
+        // A mirror has no place of its own / Una réplica no ocupa sitio propio
+        let clashes = if new_mirror.is_some() {
+            Vec::new()
+        } else {
+            monitors_backend::overlapping_monitors(&preview_layout, &self.positions, &name, new_x, new_y)
+        };
         if !clashes.is_empty() {
             shared.toast(t("toast_monitor_overlap").replace("{}", &clashes.join(", ")));
             return;
@@ -189,20 +236,20 @@ impl Monitors {
         let mut rules = vec![monitors_backend::monitor_rule(
             &name,
             &self.mode,
-            new_x,
-            new_y,
+            (new_x, new_y),
             new_scale,
             new_transform,
+            new_mirror,
         )];
         rules.extend(self.monitors.iter().filter(|other| other.name != name).map(|other| {
             let (x, y) = self.positions.get(&other.name).copied().unwrap_or((other.x, other.y));
             monitors_backend::monitor_rule(
                 &other.name,
                 &monitors_backend::current_mode(other),
-                x,
-                y,
+                (x, y),
                 other.scale,
                 other.transform as u32,
+                other.mirror_source(),
             )
         }));
 
@@ -217,6 +264,7 @@ impl Monitors {
                     old_y,
                     old_scale,
                     old_transform,
+                    old_mirror,
                 });
                 shared.start_countdown();
             }
@@ -232,6 +280,7 @@ impl Monitors {
 
     pub fn keep(&mut self, shared: &mut Shared) {
         if self.confirm.take().is_some() {
+            self.reload();
             shared.toast(t("toast_monitor_applied"));
         }
     }
@@ -243,20 +292,12 @@ impl Monitors {
         let _ = monitors_backend::apply_monitor_rules(vec![monitors_backend::monitor_rule(
             &pending.monitor_name,
             &pending.old_mode,
-            pending.old_x,
-            pending.old_y,
+            (pending.old_x, pending.old_y),
             pending.old_scale,
             pending.old_transform,
+            pending.old_mirror,
         )]);
-        self.positions
-            .insert(pending.monitor_name.clone(), (pending.old_x, pending.old_y));
-        if self.is_selected(&pending.monitor_name) {
-            self.mode = pending.old_mode.clone();
-            self.scale_index = monitors_backend::closest_scale_index(pending.old_scale) as usize;
-            self.transform_index = pending.old_transform as usize;
-            self.x_input = pending.old_x.to_string();
-            self.y_input = pending.old_y.to_string();
-        }
+        self.reload();
         shared.toast(t("toast_monitor_reverted"));
     }
 
@@ -285,8 +326,14 @@ impl Monitors {
             .map(|monitor| monitor.name.clone())
             .unwrap_or_default();
 
+        // Mirrors sit on top of their source, so they stay out / Las réplicas van encima de su origen, así que quedan fuera
         let layout_canvas = canvas(MonitorCanvas {
-            monitors: self.monitors.clone(),
+            monitors: self
+                .monitors
+                .iter()
+                .filter(|monitor| monitor.mirror_source().is_none())
+                .cloned()
+                .collect(),
             positions: self.positions.clone(),
             selected: selected_name.clone(),
         })
@@ -387,7 +434,7 @@ impl Monitors {
 
         // Position / Posición
         // With a single screen the position stays put / Con una sola pantalla la posición no se cambia
-        let movable = self.monitors.len() > 1;
+        let movable = self.monitors.len() > 1 && self.mirror.is_none();
         let coordinate_input = |label: &'static str, value: &'a str, on_input: fn(String) -> Message| {
             row![
                 text(label).size(12).color(SUBTEXT),
@@ -441,6 +488,37 @@ impl Monitors {
                 Some(transform_dropdown),
             ),
             card_separator(),
+        ]);
+
+        // Mirror, with a choice only when there is another monitor / Replicar, con opción solo si hay otro monitor
+        let sources = self.mirror_sources();
+        if !sources.is_empty() || self.mirror.is_some() {
+            let mut options: Vec<Option<String>> = vec![None];
+            options.extend(sources.into_iter().map(Some));
+            if self.mirror.is_some() && !options.contains(&self.mirror) {
+                options.push(self.mirror.clone());
+            }
+            let labels: Vec<String> = options
+                .iter()
+                .map(|option| option.clone().unwrap_or_else(|| t("mirror_off")))
+                .collect();
+            let current = options.iter().position(|option| *option == self.mirror);
+            let mirror_dropdown = index_dropdown(labels, current, 0, move |index| {
+                Message::MirrorChanged(options.get(index).cloned().flatten())
+            });
+            rows.extend([
+                info_row(
+                    Icon::Eye,
+                    t("section_mirror"),
+                    Some(t("row_mirror_sub")),
+                    ACCENT,
+                    Some(mirror_dropdown),
+                ),
+                card_separator(),
+            ]);
+        }
+
+        rows.extend([
             info_row(
                 Icon::Move,
                 t("section_position"),

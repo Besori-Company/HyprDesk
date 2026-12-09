@@ -18,6 +18,9 @@ pub struct MonitorRule {
     pub y: i32,
     pub scale: f64,
     pub transform: u32,
+    // Monitor it shows the same as, if any / Monitor del que muestra lo mismo, si lo hay
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub mirror: Option<String>,
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]

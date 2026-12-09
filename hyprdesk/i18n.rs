@@ -120,6 +120,9 @@ fn strings(lang: &str) -> &'static HashMap<&'static str, &'static str> {
             );
             table.insert("section_resolution", "Resolución y frecuencia");
             table.insert("section_position", "Posición");
+            table.insert("section_mirror", "Replicar");
+            table.insert("row_mirror_sub", "Muestra lo mismo que otro monitor");
+            table.insert("mirror_off", "No replicar");
             table.insert(
                 "row_position_sub",
                 "Coordenadas en píxeles desde la esquina superior izquierda",
@@ -311,6 +314,9 @@ fn strings(lang: &str) -> &'static HashMap<&'static str, &'static str> {
             table.insert("toast_appearance_failed", "Could not write appearance config");
             table.insert("section_resolution", "Resolution & refresh rate");
             table.insert("section_position", "Position");
+            table.insert("section_mirror", "Mirror");
+            table.insert("row_mirror_sub", "Shows the same as another monitor");
+            table.insert("mirror_off", "Don't mirror");
             table.insert("row_position_sub", "Coordinates in pixels from the top-left corner");
             table.insert("row_pos_x", "X");
             table.insert("row_pos_y", "Y");
