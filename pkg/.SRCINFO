@@ -24,6 +24,6 @@ pkgbase = hyprdesk
 	options = !lto
 	options = !debug
 	source = hyprdesk-1.1.3.tar.gz::https://github.com/Besori-Company/HyprDesk/archive/v1.1.3.tar.gz
-	sha256sums = ac25ad8ddc03c592f5a5601f9f8a0d471f742feccac3cef185bf21484c2d8e32
+	sha256sums = 6080b184984419c54e2da8be5e42d149d6ad4dfbaabace62adcce332097e18ee
 
 pkgname = hyprdesk
