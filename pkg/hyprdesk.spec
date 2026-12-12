@@ -5,7 +5,7 @@ Version:        1.1.2
 Release:        1%{?dist}
 Summary:        Control center for Hyprland
 
-License:        LicenseRef-MIT-Commons-Clause
+License:        GPL-3.0-only
 URL:            https://en.besoricompany.com/pages/hyprdesk.html
 Source0:        https://github.com/Besori-Company/HyprDesk/archive/v%{version}/HyprDesk-%{version}.tar.gz
 
@@ -44,7 +44,7 @@ install -Dm644 assets/icons/hyprdesk.png %{buildroot}%{_datadir}/pixmaps/hyprdes
 install -Dm644 pkg/hyprdesk.desktop %{buildroot}%{_datadir}/applications/hyprdesk.desktop
 
 %files
-%license LICENSE.md
+%license LICENSE assets/fonts/OFL.txt
 %doc README.md
 %{_bindir}/hyprdesk
 %{_datadir}/pixmaps/hyprdesk.png

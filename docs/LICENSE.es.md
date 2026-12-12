@@ -1,43 +1,38 @@
-<p align="right"><a href="../LICENSE.md">English</a></p>
+<p align="right"><a href="../LICENSE">English</a></p>
 
-Licencia MIT + Commons Clause
-Copyright (c) 2026 Besori Company — HyprDesk
+# Licencia de HyprDesk
 
-Este software es de uso libre, sujeto a dos condiciones:
+Copyright (C) 2026 Besori Company
 
-1. Atribución. Si copias, modificas o distribuyes este software, debes conservar
-   este aviso de copyright y dar crédito visible a "HyprDesk by Besori Company",
-   indicando si realizaste cambios. Cualquier aviso de licencia o atribución que
-   exija la Licencia MIT de abajo debe incluir también este aviso.
+HyprDesk es software libre bajo la **GNU General Public License versión 3** (GPL-3.0-only). Este documento es un resumen de cortesía, los textos con validez legal son el fichero [LICENSE](../LICENSE) y las condiciones adicionales del [README](../README.md), ambos en inglés.
 
-2. Sin venta comercial (Commons Clause). Sin limitar las demás condiciones de la
-   Licencia MIT de abajo, la concesión de derechos de dicha licencia no incluye,
-   ni te concede, el derecho a Vender el Software. A estos efectos, "Vender"
-   significa ejercer cualquiera de los derechos que se te conceden para
-   proporcionar a terceros, a cambio de una tarifa u otra contraprestación
-   (incluyendo, sin limitación, tarifas de alojamiento, soporte o consultoría
-   relacionadas con el Software), un producto o servicio cuyo valor provenga,
-   entera o sustancialmente, de la funcionalidad del Software.
+## Qué puedes hacer
 
----
+- Usar HyprDesk para lo que quieras
+- Estudiar y modificar el código
+- Distribuir copias, originales o modificadas, gratis o cobrando
 
-Traducción de cortesía. En caso de discrepancia, prevalece la versión en inglés
-del fichero LICENSE.md.
+## Qué debes cumplir al distribuirlo
 
-Se concede permiso, de forma gratuita, a cualquier persona que obtenga una copia
-de este software y los archivos de documentación asociados (el "Software"), para
-utilizar el Software sin restricción, incluyendo sin limitación los derechos a
-usar, copiar, modificar, fusionar, publicar, distribuir, sublicenciar y/o vender
-copias del Software, y a permitir a las personas a quienes se les proporcione el
-Software hacer lo mismo, sujeto a las siguientes condiciones:
+- Mantener el aviso de copyright y la licencia
+- Entregar u ofrecer el código fuente completo
+- Publicar tus versiones modificadas también bajo GPL-3.0
+- Indicar que has hecho cambios y en qué fecha
 
-El aviso de copyright anterior y este aviso de permiso deberán incluirse en todas
-las copias o partes sustanciales del Software.
+HyprDesk se ofrece sin ninguna garantía.
 
-EL SOFTWARE SE PROPORCIONA "TAL CUAL", SIN GARANTÍA DE NINGÚN TIPO, EXPRESA O
-IMPLÍCITA, INCLUYENDO PERO NO LIMITADO A LAS GARANTÍAS DE COMERCIABILIDAD,
-IDONEIDAD PARA UN PROPÓSITO PARTICULAR Y NO INFRACCIÓN. EN NINGÚN CASO LOS
-AUTORES O TITULARES DEL COPYRIGHT SERÁN RESPONSABLES DE NINGUNA RECLAMACIÓN,
-DAÑO U OTRA RESPONSABILIDAD, YA SEA EN UNA ACCIÓN CONTRACTUAL, EXTRACONTRACTUAL
-O DE OTRO TIPO, DERIVADA DE O EN RELACIÓN CON EL SOFTWARE O EL USO U OTRAS
-OPERACIONES EN EL SOFTWARE.
+## Reconocimiento a Besori
+
+Según las secciones 7(b) y 7(c) de la GPL, quien distribuya HyprDesk, modificado o no, debe conservar esta atribución en el README y en los avisos legales que muestre el programa:
+
+> Based on [HyprDesk by Besori Company](https://github.com/Besori-Company/HyprDesk)
+
+Las versiones modificadas también deben indicar claramente que son distintas del original.
+
+## Nombre y logo
+
+La licencia cubre el código, no la marca. Según la sección 7(e) de la GPL, no se concede permiso para usar como marca el nombre "HyprDesk by Besori", el nombre Besori ni sus logos, salvo para la atribución anterior. Si distribuyes una versión modificada, usa otro nombre y otro logo.
+
+## Material de terceros
+
+La fuente Nunito se distribuye bajo la [SIL Open Font License 1.1](../assets/fonts/OFL.txt).

@@ -5,7 +5,7 @@ pkgrel=1
 pkgdesc="Control center for Hyprland: brightness, night mode, monitors and appearance"
 arch=('x86_64' 'aarch64')
 url="https://en.besoricompany.com/pages/hyprdesk.html"
-license=('LicenseRef-MIT-Commons-Clause')
+license=('GPL-3.0-only')
 depends=('hyprland' 'vulkan-icd-loader' 'libgcc' 'glibc' 'glib2' 'which')
 optdepends=(
     'brightnessctl: hardware backlight control'
@@ -49,5 +49,7 @@ package() {
     install -Dm644 pkg/hyprdesk.desktop \
         "$pkgdir/usr/share/applications/hyprdesk.desktop"
 
-    install -Dm644 LICENSE.md "$pkgdir/usr/share/licenses/$pkgname/LICENSE.md"
+    install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+    install -Dm644 assets/fonts/OFL.txt "$pkgdir/usr/share/licenses/$pkgname/OFL.txt"
+    install -Dm644 README.md "$pkgdir/usr/share/doc/$pkgname/README.md"
 }

@@ -74,14 +74,17 @@ jobs:
             -n hyprdesk -v "$VERSION" --iteration 1 \
             --description "Desktop control panel for Hyprland — brightness, night mode, monitors and more" \
             --url "https://github.com/Besori-Company/HyprDesk" \
-            --license "MIT + Commons Clause" \
+            --license "GPL-3.0-only" \
             --maintainer "Besori <https://github.com/Besori-Company>" \
             --category "utils" \
             --deb-recommends "brightnessctl" \
             --deb-recommends "hyprsunset | wlsunset" \
             "dist/hyprdesk-linux-x86_64=/usr/bin/hyprdesk" \
             "assets/icons/hyprdesk.png=/usr/share/icons/hicolor/256x256/apps/hyprdesk.png" \
-            "pkg/hyprdesk.desktop=/usr/share/applications/hyprdesk.desktop"
+            "pkg/hyprdesk.desktop=/usr/share/applications/hyprdesk.desktop" \
+            "LICENSE=/usr/share/licenses/hyprdesk/LICENSE" \
+            "assets/fonts/OFL.txt=/usr/share/licenses/hyprdesk/OFL.txt" \
+            "README.md=/usr/share/doc/hyprdesk/README.md"
           mv hyprdesk_*.deb dist/hyprdesk_amd64.deb
 
       - name: Build .rpm (x86_64 only) / Crear paquete .rpm
@@ -92,12 +95,15 @@ jobs:
             -n hyprdesk -v "$VERSION" --iteration 1 \
             --description "Desktop control panel for Hyprland — brightness, night mode, monitors and more" \
             --url "https://github.com/Besori-Company/HyprDesk" \
-            --license "MIT + Commons Clause" \
+            --license "GPL-3.0-only" \
             --maintainer "Besori <https://github.com/Besori-Company>" \
             --rpm-summary "Desktop control panel for Hyprland" \
             "dist/hyprdesk-linux-x86_64=/usr/bin/hyprdesk" \
             "assets/icons/hyprdesk.png=/usr/share/icons/hicolor/256x256/apps/hyprdesk.png" \
-            "pkg/hyprdesk.desktop=/usr/share/applications/hyprdesk.desktop"
+            "pkg/hyprdesk.desktop=/usr/share/applications/hyprdesk.desktop" \
+            "LICENSE=/usr/share/licenses/hyprdesk/LICENSE" \
+            "assets/fonts/OFL.txt=/usr/share/licenses/hyprdesk/OFL.txt" \
+            "README.md=/usr/share/doc/hyprdesk/README.md"
           mv hyprdesk-*.rpm dist/hyprdesk_x86_64.rpm
 
       - name: Upload artifacts / Subir artefactos

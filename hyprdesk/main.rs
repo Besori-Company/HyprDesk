@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Besori Company, GPL-3.0-only, attribution terms in README.md
+// Copyright (C) 2026 Besori Company, GPL-3.0-only, condiciones de atribución en README.md
+
 // Entry point: handles command-line flags, then starts the UI.
 // Punto de entrada: atiende las opciones de terminal y luego arranca la UI.
 

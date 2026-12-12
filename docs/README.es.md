@@ -17,7 +17,7 @@
   <img src="https://img.shields.io/badge/Rust-2024-3577B1?style=flat-square&color=3577B1"/>
   <img src="https://img.shields.io/badge/iced-0.14-3577B1?style=flat-square&color=3577B1"/>
   <img src="https://img.shields.io/badge/Hyprland-3577B1?style=flat-square&color=3577B1"/>
-  <img src="https://img.shields.io/badge/Licencia-MIT%20%2B%20Commons%20Clause-3577B1?style=flat-square&color=3577B1"/>
+  <img src="https://img.shields.io/badge/Licencia-GPL--3.0-3577B1?style=flat-square&color=3577B1"/>
 </p>
 
 ---
@@ -168,4 +168,14 @@ Probado en Fedora Linux 44 y Ubuntu 26.04 con Hyprland 0.56.2, tanto con `hyprla
 
 ## <img src="icons/file.svg" width="32" align="absmiddle" alt=""> Licencia
 
-[MIT + Commons Clause](LICENSE.es.md)
+Copyright (C) 2026 Besori Company. HyprDesk es software libre bajo la [GNU General Public License v3.0](../LICENSE) (GPL-3.0-only), sin garantía. Tienes un [resumen en español](LICENSE.es.md).
+
+**Atribución.** Según las secciones 7(b) y 7(c) de la GPL, quien distribuya HyprDesk, modificado o no, debe conservar los avisos de copyright y esta atribución de autoría, en el README y en los avisos legales que muestre el programa:
+
+> Based on [HyprDesk by Besori Company](https://github.com/Besori-Company/HyprDesk)
+
+Las versiones modificadas también deben indicar claramente que son distintas del original.
+
+**Nombre y logo.** La licencia cubre el código, no la marca. Según la sección 7(e) de la GPL, no se concede permiso para usar como marca el nombre "HyprDesk by Besori", el nombre Besori ni sus logos, salvo para la atribución anterior. Las versiones modificadas deben usar otro nombre y otro logo.
+
+La fuente Nunito se distribuye bajo la [SIL Open Font License 1.1](../assets/fonts/OFL.txt).
