@@ -1,7 +1,7 @@
 %global debug_package %{nil}
 
 Name:           hyprdesk
-Version:        1.1.2
+Version:        1.1.3
 Release:        1%{?dist}
 Summary:        Control center for Hyprland
 
@@ -44,13 +44,17 @@ install -Dm644 assets/icons/hyprdesk.png %{buildroot}%{_datadir}/pixmaps/hyprdes
 install -Dm644 pkg/hyprdesk.desktop %{buildroot}%{_datadir}/applications/hyprdesk.desktop
 
 %files
-%license LICENSE assets/fonts/OFL.txt
+%license LICENSE assets/fonts/OFL.txt assets/icons/ICONS-LICENSE.txt
 %doc README.md
 %{_bindir}/hyprdesk
 %{_datadir}/pixmaps/hyprdesk.png
 %{_datadir}/applications/hyprdesk.desktop
 
 %changelog
+* Sat Dec 12 2026 Besori Company - 1.1.3-1
+- License changed to GPL-3.0-only
+- Include font and icon licenses
+
 * Wed Dec 09 2026 Besori Company - 1.1.2-1
 - Mirror monitors
 - Opaque sunken pill, same look on any GPU

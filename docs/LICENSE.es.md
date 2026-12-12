@@ -35,4 +35,4 @@ La licencia cubre el código, no la marca. Según la sección 7(e) de la GPL, no
 
 ## Material de terceros
 
-La fuente Nunito se distribuye bajo la [SIL Open Font License 1.1](../assets/fonts/OFL.txt).
+La fuente Nunito se distribuye bajo la [SIL Open Font License 1.1](../assets/fonts/OFL.txt). Iconos de Feather y Lucide, [MIT e ISC](../assets/icons/ICONS-LICENSE.txt).

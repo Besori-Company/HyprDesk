@@ -178,4 +178,4 @@ Modified versions must also be clearly marked as different from the original.
 
 **Name and logo.** The license covers the code, not the brand. Under section 7(e) of the GPL, no permission is given to use the name "HyprDesk by Besori", the Besori name or their logos as trademarks, beyond the attribution above. Modified versions should use a different name and logo.
 
-The Nunito font is distributed under the [SIL Open Font License 1.1](assets/fonts/OFL.txt).
+The Nunito font is distributed under the [SIL Open Font License 1.1](assets/fonts/OFL.txt). Icons from Feather and Lucide, [MIT and ISC](assets/icons/ICONS-LICENSE.txt).
