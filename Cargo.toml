@@ -11,7 +11,7 @@ authors = ["Besori Company"]
 keywords = ["hyprland", "wayland", "settings", "brightness", "monitors"]
 categories = ["gui", "config"]
 # Kept out of the crates.io package / Fuera del paquete de crates.io
-exclude = [".github/", ".copr/", "docs/screenshots/", "pkg/PKGBUILD", "pkg/hyprdesk.spec", "scripts/build.sh", "rustfmt.toml"]
+exclude = [".github/", ".copr/", "docs/screenshots/", "pkg/PKGBUILD", "pkg/hyprdesk.spec", "scripts/build.sh", "scripts/release-notes.py", "rustfmt.toml"]
 
 [[bin]]
 name = "hyprdesk"

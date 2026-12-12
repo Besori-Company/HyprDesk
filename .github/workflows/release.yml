@@ -14,8 +14,37 @@ env:
   AR_aarch64_unknown_linux_gnu: aarch64-linux-gnu-ar
 
 jobs:
+  check:
+    name: Check version and changelog / Comprobar versión y novedades
+    runs-on: ubuntu-latest
+    outputs:
+      notes: ${{ steps.notes.outputs.notes }}
+
+    steps:
+      - name: Checkout / Clonar repositorio
+        uses: actions/checkout@v4
+
+      - name: Check version / Comprobar versión
+        run: |
+          CRATE=$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[0].version')
+          if [ "$CRATE" != "${GITHUB_REF_NAME#v}" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match Cargo.toml version $CRATE"
+            exit 1
+          fi
+
+      - name: Read release notes / Leer las novedades
+        id: notes
+        run: |
+          python3 scripts/release-notes.py "$GITHUB_REF_NAME" > notes.md
+          {
+            echo "notes<<END_OF_NOTES"
+            cat notes.md
+            echo "END_OF_NOTES"
+          } >> "$GITHUB_OUTPUT"
+
   build:
     name: Build (${{ matrix.arch }})
+    needs: check
     runs-on: ubuntu-latest
     strategy:
       matrix:
@@ -135,15 +164,6 @@ jobs:
             pkg-config libvulkan-dev libwayland-dev \
             libxkbcommon-dev libssl-dev
 
-      # The tag must match Cargo.toml, crates.io versions cannot be replaced / La etiqueta debe coincidir con Cargo.toml, en crates.io no se pueden sustituir versiones
-      - name: Check version / Comprobar versión
-        run: |
-          CRATE=$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[0].version')
-          if [ "$CRATE" != "${GITHUB_REF_NAME#v}" ]; then
-            echo "::error::Tag $GITHUB_REF_NAME does not match Cargo.toml version $CRATE"
-            exit 1
-          fi
-
       - name: Publish / Publicar
         run: cargo publish --locked
         env:
@@ -151,7 +171,7 @@ jobs:
 
   release:
     name: Create GitHub Release / Crear release en GitHub
-    needs: build
+    needs: [check, build]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -168,6 +188,10 @@ jobs:
         with:
           name: "HyprDesk ${{ github.ref_name }}"
           body: |
+            ## What's new
+
+            ${{ needs.check.outputs.notes }}
+
             ## Installation
 
             **Quick install (all distros):**
