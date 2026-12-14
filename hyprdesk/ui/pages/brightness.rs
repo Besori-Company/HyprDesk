@@ -46,7 +46,10 @@ pub enum Message {
     ApplySlider(Slider, u64),
     NightModeToggled(bool),
     NightCheck,
+    Refresh,
 }
+
+pub const REFRESH: Duration = Duration::from_secs(1);
 
 pub struct Brightness {
     brightness: Debounced,
@@ -134,6 +137,23 @@ impl Brightness {
                 shared.persist();
                 check_night_light_later()
             }
+            // Follows the keyboard keys / Sigue las teclas del teclado
+            Message::Refresh => {
+                // Slider change still pending / Cambio del deslizador pendiente
+                if self.brightness.value != self.brightness.applied {
+                    return Task::none();
+                }
+                // Over 1 % is an outside change / Más de 1 % es un cambio externo
+                if let Some(percent) = brightness_backend::backlight_percent()
+                    && percent.abs_diff(self.brightness.applied) > 1
+                {
+                    self.brightness.keep();
+                    self.brightness.value = percent;
+                    self.brightness.applied = percent;
+                    shared.config.brightness = percent;
+                }
+                Task::none()
+            }
             Message::NightCheck => {
                 if night_light::take_gamma_failure() {
                     shared.toast(t("toast_night_failed"));
@@ -186,7 +206,7 @@ impl Brightness {
         })
         .step(1.0)
         .width(Length::Fill)
-        .style(slider_style(AMBER));
+        .style(slider_style(ACCENT));
 
         let brightness_card = card(
             Some(t("section_main_display")),
@@ -207,7 +227,7 @@ impl Brightness {
             let night_toggle = toggler(self.night_mode)
                 .on_toggle(Message::NightModeToggled)
                 .size(22)
-                .style(toggler_style(AMBER));
+                .style(toggler_style(ACCENT));
             let night_row = info_row(
                 Icon::Moon,
                 t("row_enable_night"),
@@ -230,7 +250,7 @@ impl Brightness {
             })
             .step(100.0)
             .width(Length::Fill)
-            .style(slider_style(AMBER));
+            .style(slider_style(ACCENT));
 
             vec![night_row, card_separator(), temp_row, slider_row(temp_slider)]
         } else {

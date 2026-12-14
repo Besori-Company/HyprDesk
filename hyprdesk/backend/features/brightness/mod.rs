@@ -24,6 +24,19 @@ pub fn current_brightness(config: &Config) -> u32 {
     config.brightness
 }
 
+pub fn backlight_percent() -> Option<u32> {
+    let device = std::fs::read_dir("/sys/class/backlight").ok()?.flatten().next()?.path();
+    let read = |name: &str| {
+        std::fs::read_to_string(device.join(name))
+            .ok()?
+            .trim()
+            .parse::<u64>()
+            .ok()
+    };
+    let (current, maximum) = (read("brightness")?, read("max_brightness")?);
+    (maximum > 0).then(|| ((current * 100 + maximum / 2) / maximum).clamp(1, 100) as u32)
+}
+
 pub fn set_brightness(percent: u32, config: &Config) {
     let percent = percent.clamp(10, 100);
     if has_backlight() {

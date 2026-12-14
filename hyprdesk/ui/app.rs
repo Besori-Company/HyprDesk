@@ -154,7 +154,11 @@ impl App {
             Message::DismissUpdate => self.update_available = None,
 
             Message::Brightness(message) => {
-                return self.brightness.update(message, shared).map(Message::Brightness);
+                let task = self.brightness.update(message, shared).map(Message::Brightness);
+                if self.pending_labels().is_empty() {
+                    self.shared.confirm_seconds_left = None;
+                }
+                return task;
             }
             Message::Monitors(message) => {
                 return self.monitors.update(message, shared).map(Message::Monitors);
@@ -188,18 +192,27 @@ impl App {
         if counting_down || self.shared.config.dynamic_border_color {
             subscriptions.push(iced::time::every(Duration::from_secs(1)).map(|_| Message::ConfirmTick));
         }
+        if self.page == Page::Brightness {
+            subscriptions.push(
+                iced::time::every(brightness::REFRESH).map(|_| Message::Brightness(brightness::Message::Refresh)),
+            );
+        }
         if self.page == Page::Sound {
             subscriptions.push(iced::time::every(sound::REFRESH).map(|_| Message::Sound(sound::Message::Refresh)));
         }
         Subscription::batch(subscriptions)
     }
 
-    // Text of the keep/revert bar: the change, or "changes" if several / Texto de la barra: el cambio, o "cambios" si hay varios
-    fn confirm_label(&self) -> String {
+    fn pending_labels(&self) -> Vec<String> {
         let mut pending = self.monitors.pending_labels();
         pending.extend(self.brightness.pending_labels());
         pending.extend(self.opacity.pending_labels());
         pending.extend(self.appearance.pending_labels());
+        pending
+    }
+
+    fn confirm_label(&self) -> String {
+        let mut pending = self.pending_labels();
         if pending.len() == 1 {
             pending.remove(0)
         } else {
