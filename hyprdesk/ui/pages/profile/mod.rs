@@ -267,7 +267,7 @@ impl Profile {
                 .on_submit(Message::ApplyDisplayName)
                 .style(input_style)
                 .padding(padding(7.0, 10.0, 7.0, 10.0))
-                .width(220),
+                .width(if narrow() { Length::Fill } else { Length::Fixed(220.0) }),
             primary_button(t("btn_apply"), Message::ApplyDisplayName),
         ]
         .spacing(8)
@@ -318,7 +318,7 @@ impl Profile {
                 let index = locales.iter().position(|locale| *locale == chosen).unwrap_or(0);
                 Message::LocaleChanged(index)
             })
-            .width(220)
+            .width(if narrow() { Length::Fill } else { Length::Fixed(220.0) })
             .style(pick_list_style)
             .menu_style(menu_style);
 

@@ -291,7 +291,7 @@ impl Opacity {
         .style(slider_style(ACCENT));
 
         let mut global_rows: Vec<Element<'_, Message>> = vec![
-            info_row(
+            info_row_compact(
                 Icon::Eye,
                 t("row_active_opacity"),
                 Some(t("row_active_opacity_sub")),
@@ -300,7 +300,7 @@ impl Opacity {
             ),
             slider_row(active_slider),
             card_separator(),
-            info_row(
+            info_row_compact(
                 Icon::EyeOff,
                 t("row_inactive_opacity"),
                 Some(t("row_inactive_opacity_sub")),

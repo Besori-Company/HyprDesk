@@ -3,7 +3,7 @@
 use std::collections::HashMap;
 use std::time::Duration;
 
-use iced::widget::{column, container, row, slider};
+use iced::widget::{column, row, slider};
 use iced::{Alignment, Element, Length, Task};
 
 use crate::backend::features::sound::{self, Kind, Mixer};
@@ -231,7 +231,7 @@ fn volume_control<'a>(
     .width(Length::Fill)
     .style(slider_style(color));
     column![
-        info_row(icon, title, None::<String>, color, Some(trailing.into())),
+        info_row_compact(icon, title, None::<String>, color, Some(trailing.into())),
         slider_row(control),
     ]
     .into()
@@ -248,20 +248,13 @@ fn device_card(mixer: &Mixer, kind: Kind) -> Element<'_, Message> {
         Kind::Input => ("section_input", "row_input_device"),
     };
     let devices_list = dropdown(labels, selected, 300.0, move |index| Message::Default(kind, index));
-    let mut rows = if narrow() {
-        vec![
-            info_row(Icon::Volume, t(picker), None::<String>, ACCENT, None),
-            container(devices_list).padding(padding(0.0, 16.0, 12.0, 16.0)).into(),
-        ]
-    } else {
-        vec![info_row(
-            Icon::Volume,
-            t(picker),
-            None::<String>,
-            ACCENT,
-            Some(devices_list),
-        )]
-    };
+    let mut rows = vec![info_row(
+        Icon::Volume,
+        t(picker),
+        None::<String>,
+        ACCENT,
+        Some(devices_list),
+    )];
     if let Some(device) = mixer.default_device(kind) {
         rows.push(card_separator());
         rows.push(volume_control(

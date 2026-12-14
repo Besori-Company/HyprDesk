@@ -176,6 +176,35 @@ pub fn info_row<'a, Message: 'a>(
     icon_color: Color,
     trailing: Option<Element<'a, Message>>,
 ) -> Element<'a, Message> {
+    labeled_row(icon, title.into(), subtitle.map(Into::into), icon_color, trailing, true)
+}
+
+// Control always on the right / Control siempre a la derecha
+pub fn info_row_compact<'a, Message: 'a>(
+    icon: Icon,
+    title: impl Into<String>,
+    subtitle: Option<impl Into<String>>,
+    icon_color: Color,
+    trailing: Option<Element<'a, Message>>,
+) -> Element<'a, Message> {
+    labeled_row(
+        icon,
+        title.into(),
+        subtitle.map(Into::into),
+        icon_color,
+        trailing,
+        false,
+    )
+}
+
+fn labeled_row<'a, Message: 'a>(
+    icon: Icon,
+    title: String,
+    subtitle: Option<String>,
+    icon_color: Color,
+    trailing: Option<Element<'a, Message>>,
+    can_stack: bool,
+) -> Element<'a, Message> {
     let mut title_row: Vec<Element<_>> = Vec::new();
 
     // Only warnings show an icon / Solo los avisos llevan icono
@@ -183,7 +212,7 @@ pub fn info_row<'a, Message: 'a>(
         title_row.push(icon_svg(icon, 16.0, icon_color));
     }
     title_row.push(
-        text(title.into())
+        text(title)
             .size(14)
             .color(TEXT)
             .font(iced::Font {
@@ -193,16 +222,22 @@ pub fn info_row<'a, Message: 'a>(
             .into(),
     );
     if let Some(sub) = subtitle {
-        title_row.push(info_tip(sub.into()));
+        title_row.push(info_tip(sub));
     }
 
-    let mut items: Vec<Element<_>> = vec![
-        row(title_row)
-            .spacing(8)
-            .align_y(Alignment::Center)
+    let title = row(title_row).spacing(8).align_y(Alignment::Center).width(Length::Fill);
+
+    if can_stack
+        && narrow()
+        && let Some(control) = trailing
+    {
+        return container(column![title, control].spacing(10))
+            .padding(padding(12.0, 16.0, 12.0, 16.0))
             .width(Length::Fill)
-            .into(),
-    ];
+            .into();
+    }
+
+    let mut items: Vec<Element<_>> = vec![title.into()];
     if let Some(control) = trailing {
         items.push(control);
     }

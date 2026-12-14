@@ -193,7 +193,7 @@ impl Brightness {
     pub fn view(&self) -> Element<'_, Message> {
         let method_label = t("active_method").replace("{}", &self.brightness_method);
         let brightness_badge = value_badge(format!("{}%", self.brightness.value), AMBER);
-        let brightness_row = info_row(
+        let brightness_row = info_row_compact(
             Icon::Sun,
             t("row_brightness"),
             Some(method_label),
@@ -228,7 +228,7 @@ impl Brightness {
                 .on_toggle(Message::NightModeToggled)
                 .size(22)
                 .style(toggler_style(ACCENT));
-            let night_row = info_row(
+            let night_row = info_row_compact(
                 Icon::Moon,
                 t("row_enable_night"),
                 Some(t("row_enable_night_sub")),
@@ -237,7 +237,7 @@ impl Brightness {
             );
 
             let temp_badge = value_badge(format!("{} K", self.night_temp.value), AMBER);
-            let temp_row = info_row(
+            let temp_row = info_row_compact(
                 Icon::Thermometer,
                 t("row_color_temp"),
                 Some(t("row_color_temp_sub")),

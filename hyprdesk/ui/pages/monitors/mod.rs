@@ -527,7 +527,7 @@ impl Monitors {
                 Some(position_inputs.into()),
             ),
             card_separator(),
-            info_row(Icon::Star, t("row_primary"), None::<&str>, AMBER, Some(primary_control)),
+            info_row_compact(Icon::Star, t("row_primary"), None::<&str>, AMBER, Some(primary_control)),
         ]);
         // The user's config overrides workspace 1 / La config del usuario pisa el espacio 1
         if shared.conflicts.primary {
@@ -568,7 +568,7 @@ fn index_dropdown<'a>(
     pick_list(labels, current, move |chosen: String| {
         on_select(options.iter().position(|label| *label == chosen).unwrap_or(fallback))
     })
-    .width(DROPDOWN_WIDTH)
+    .width(DROPDOWN_WIDTH.min(control_room()))
     .style(pick_list_style)
     .menu_style(menu_style)
     .into()

@@ -502,7 +502,7 @@ impl Appearance {
                 })
                 .size(22)
                 .style(toggler_style(ACCENT));
-            color_rows.push(info_row(
+            color_rows.push(info_row_compact(
                 Icon::Image,
                 t("row_dynamic_border_color"),
                 Some(t("row_dynamic_border_color_sub")),
@@ -522,7 +522,7 @@ impl Appearance {
                 .on_toggle(move |value| Message::EffectToggled(kind, value))
                 .size(22)
                 .style(toggler_style(ACCENT));
-            info_row(Icon::Eye, t(title), Some(t(subtitle)), ACCENT, Some(toggle.into()))
+            info_row_compact(Icon::Eye, t(title), Some(t(subtitle)), ACCENT, Some(toggle.into()))
         };
         elements.push(card(
             Some(t("section_effects")),
@@ -607,7 +607,7 @@ fn stepped_row<'a>(
         .width(Length::Fill)
         .style(slider_style(ACCENT));
     column![
-        info_row(
+        info_row_compact(
             Icon::Grid,
             title,
             Some(subtitle),
