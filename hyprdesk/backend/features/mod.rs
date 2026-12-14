@@ -6,3 +6,5 @@ pub mod brightness;
 pub mod monitors;
 pub mod opacity;
 pub mod profile;
+pub mod sound;
+pub mod system_info;

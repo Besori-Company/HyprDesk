@@ -1,8 +1,6 @@
 // Live tests against a nested Hyprland, run by hand only.
 // Tests en vivo contra un Hyprland anidado, solo a mano.
-//
-// HYPRDESK_LIVE_HOME=<home> HOME=<home> XDG_RUNTIME_DIR=<rt> HYPRLAND_INSTANCE_SIGNATURE=<sig> \
-//   cargo test live_ -- --ignored --nocapture --test-threads=1
+
 
 use super::hyprctl::Compositor;
 use super::migration;

@@ -5,13 +5,13 @@
 
 use std::time::Duration;
 
-use iced::widget::{button, column, container, image, row, rule, scrollable, space, svg, text};
+use iced::widget::{button, column, container, image, row, rule, scrollable, space, text, text_input};
 use iced::{self, Alignment, Color, Element, Length, Subscription, Task, Theme};
 
 use crate::backend::common::{autostart, hyprland};
 use crate::config;
 use crate::i18n::t;
-use crate::ui::pages::{appearance, brightness, monitors, opacity, profile};
+use crate::ui::pages::{appearance, brightness, monitors, opacity, profile, sound, system};
 use crate::ui::shared::Shared;
 use crate::ui::theme::*;
 use crate::ui::widgets;
@@ -23,12 +23,16 @@ pub enum Page {
     Opacity,
     Appearance,
     Profile,
+    Sound,
+    System,
 }
 
 #[derive(Debug, Clone)]
 pub enum Message {
     Navigate(Page),
+    WindowResized(f32),
     ClearToast,
+    SidebarSearch(String),
     // Every second: countdown and wallpaper colors / Cada segundo: cuenta atrás y colores del fondo
     ConfirmTick,
     ConfirmKeep,
@@ -42,6 +46,8 @@ pub enum Message {
     Opacity(opacity::Message),
     Appearance(appearance::Message),
     Profile(profile::Message),
+    Sound(sound::Message),
+    System(system::Message),
 }
 
 pub struct App {
@@ -49,12 +55,15 @@ pub struct App {
     shared: Shared,
     logo: image::Handle,
     update_available: Option<String>,
+    sidebar_search: String,
 
     brightness: brightness::Brightness,
     monitors: monitors::Monitors,
     opacity: opacity::Opacity,
     appearance: appearance::Appearance,
     profile: profile::Profile,
+    sound: sound::Sound,
+    system: system::System,
 }
 
 impl App {
@@ -81,11 +90,14 @@ impl App {
             page: Page::Brightness,
             logo: image::Handle::from_bytes(include_bytes!("../../assets/icons/hyprdesk-ico.png").to_vec()),
             update_available: None,
+            sidebar_search: String::new(),
             brightness: brightness::Brightness::new(&shared.config),
             monitors: monitors::Monitors::new(),
             opacity: opacity::Opacity::new(),
             appearance: appearance::Appearance::new(&mut shared),
             profile: profile::Profile::new(),
+            sound: sound::Sound::default(),
+            system: system::System::default(),
             shared,
         };
 
@@ -93,14 +105,26 @@ impl App {
             crate::backend::common::update::check_latest_version(),
             Message::UpdateChecked,
         );
-        (app, update_check)
+        let window_width = iced::window::latest()
+            .and_then(iced::window::size)
+            .map(|size| Message::WindowResized(size.width));
+        (app, Task::batch([update_check, window_width]))
     }
 
     pub fn update(&mut self, message: Message) -> Task<Message> {
         let shared = &mut self.shared;
         match message {
-            Message::Navigate(page) => self.page = page,
+            Message::Navigate(page) => {
+                self.page = page;
+                match page {
+                    Page::Sound => return self.sound.open().map(Message::Sound),
+                    Page::System => return self.system.open().map(Message::System),
+                    _ => {}
+                }
+            }
+            Message::WindowResized(width) => widgets::set_window_width(width),
             Message::ClearToast => shared.toast = None,
+            Message::SidebarSearch(query) => self.sidebar_search = query,
             Message::ConfirmTick => {
                 self.appearance.poll_wallpaper(shared);
                 if let Some(seconds) = &mut shared.confirm_seconds_left {
@@ -144,12 +168,18 @@ impl App {
             Message::Profile(message) => {
                 return self.profile.update(message, shared).map(Message::Profile);
             }
+            Message::Sound(message) => {
+                return self.sound.update(message, shared).map(Message::Sound);
+            }
+            Message::System(message) => {
+                return self.system.update(message, shared).map(Message::System);
+            }
         }
         Task::none()
     }
 
     pub fn subscription(&self) -> Subscription<Message> {
-        let mut subscriptions = Vec::new();
+        let mut subscriptions = vec![iced::window::resize_events().map(|(_, size)| Message::WindowResized(size.width))];
         if self.shared.toast.is_some() {
             subscriptions.push(iced::time::every(Duration::from_secs(3)).map(|_| Message::ClearToast));
         }
@@ -157,6 +187,9 @@ impl App {
         let counting_down = self.shared.confirm_seconds_left.is_some_and(|seconds| seconds > 0);
         if counting_down || self.shared.config.dynamic_border_color {
             subscriptions.push(iced::time::every(Duration::from_secs(1)).map(|_| Message::ConfirmTick));
+        }
+        if self.page == Page::Sound {
+            subscriptions.push(iced::time::every(sound::REFRESH).map(|_| Message::Sound(sound::Message::Refresh)));
         }
         Subscription::batch(subscriptions)
     }
@@ -181,6 +214,8 @@ impl App {
             Page::Opacity => self.opacity.view(&self.shared).map(Message::Opacity),
             Page::Appearance => self.appearance.view(&self.shared).map(Message::Appearance),
             Page::Profile => self.profile.view().map(Message::Profile),
+            Page::Sound => self.sound.view().map(Message::Sound),
+            Page::System => self.system.view().map(Message::System),
         };
         let content = scrollable(page).width(Length::Fill).height(Length::Fill);
 
@@ -299,180 +334,223 @@ impl App {
     // ── Sidebar / Barra lateral ──────────────────────────────
 
     fn sidebar(&self) -> Element<'_, Message> {
-        use widgets::Icon;
+        let query = self.sidebar_search.trim().to_lowercase();
+        let searching = !query.is_empty();
+        let matches = |label: &str, keywords: &str| {
+            !searching || label.to_lowercase().contains(&query) || keywords.contains(&query)
+        };
 
-        let items: Vec<(Icon, String, Page)> = vec![
-            (Icon::Sun, t("nav_brightness"), Page::Brightness),
-            (Icon::Monitor, t("nav_monitors"), Page::Monitors),
-            (Icon::Eye, t("nav_opacity"), Page::Opacity),
-            (Icon::Palette, t("nav_appearance"), Page::Appearance),
-            (Icon::Person, t("nav_profile"), Page::Profile),
-        ];
-
-        // Brand / Marca
-        let brand = container(
-            row![
-                image(self.logo.clone()).width(35).height(35),
-                text("HyprDesk")
-                    .size(17)
-                    .font(iced::Font {
-                        weight: iced::font::Weight::ExtraBold,
-                        ..NUNITO
-                    })
-                    .color(TEXT),
-            ]
-            .spacing(10)
-            .align_y(Alignment::Center),
-        )
-        .padding(padding(20.0, 16.0, 16.0, 16.0))
-        .width(Length::Fill);
-
-        let nav_items: Vec<Element<_>> = items
-            .into_iter()
-            .map(|(icon, label, page)| {
-                let active = self.page == page;
-                let target_page = page;
-                let text_color = TEXT;
-                let icon_bytes = icon.bytes().to_vec();
-                // Solid icon only for the active page / Icono relleno solo en la página activa
-                let (tile_bg, glyph) = if active {
-                    (AMBER, Color::WHITE)
-                } else {
-                    (color_with_alpha(ACCENT, 0.12), ACCENT)
-                };
-
-                button(
-                    sunken_pill(active, row![
-                        container(
-                            svg(svg::Handle::from_memory(icon_bytes))
-                                .width(14)
-                                .height(14)
-                                .style(move |_, _| svg::Style { color: Some(glyph) })
-                        )
-                        .width(28)
-                        .height(28)
-                        .align_x(Alignment::Center)
-                        .align_y(Alignment::Center)
-                        .style(move |_| container::Style {
-                            background: Some(iced::Background::Color(tile_bg)),
-                            border: iced::Border {
-                                radius: 14.0.into(),
-                                ..Default::default()
-                            },
-                            ..Default::default()
-                        }),
-                        text(label).size(14).color(text_color).font(iced::Font {
-                            weight: if active {
-                                iced::font::Weight::ExtraBold
-                            } else {
-                                iced::font::Weight::Semibold
-                            },
-                            ..NUNITO
-                        }),
-                    ]
-                    .spacing(10)
-                    .align_y(Alignment::Center)
-                    .into()),
-                )
+        // The input is transparent so the magnifier shows / El campo es transparente para que se vea la lupa
+        let search_field = iced::widget::stack![
+            container(space::horizontal())
                 .width(Length::Fill)
-                .padding(0)
-                .style(move |_, status| button::Style {
-                    background: Some(iced::Background::Color(
-                        if !active && matches!(status, button::Status::Hovered) {
-                            color_with_alpha(TEXT, 0.05)
-                        } else {
-                            Color::TRANSPARENT
-                        },
-                    )),
+                .height(SEARCH_HEIGHT)
+                .style(|_| container::Style {
+                    background: Some(iced::Background::Color(color_with_alpha(TEXT, 0.06))),
                     border: iced::Border {
-                        radius: 20.0.into(),
+                        radius: (SEARCH_HEIGHT / 2.0).into(),
                         ..Default::default()
                     },
-                    text_color,
                     ..Default::default()
-                })
-                .on_press(Message::Navigate(target_page))
-                .into()
-            })
-            .collect();
-
-        let nav_col = column(nav_items).spacing(6).padding(padding(8.0, 8.0, 8.0, 8.0));
-
-        let footer_col: Vec<Element<_>> = vec![
-            text(concat!("v", env!("CARGO_PKG_VERSION")))
-                .size(10)
-                .color(SUBTEXT)
-                .font(NUNITO)
-                .into(),
-            text("by Besori").size(11).color(SUBTEXT).font(NUNITO).into(),
+                }),
+            container(widgets::icon_svg(widgets::Icon::Search, 13.0, SUBTEXT))
+                .height(SEARCH_HEIGHT)
+                .align_y(Alignment::Center)
+                .padding(padding(0.0, 0.0, 0.0, 12.0)),
+            text_input(&t("sidebar_search"), &self.sidebar_search)
+                .on_input(Message::SidebarSearch)
+                .size(13)
+                .padding(padding(7.0, 14.0, 7.0, 32.0))
+                .style(sidebar_search_style),
         ];
+        let search = container(search_field).padding(padding(10.0, 12.0, 16.0, 12.0));
 
-        let footer = container(column(footer_col).spacing(4))
-            .padding(padding(0.0, 0.0, 16.0, 20.0))
-            .width(Length::Fill);
-
-        let mut sidebar_col: Vec<Element<_>> = vec![brand.into(), nav_col.into(), space::vertical().into()];
-
-        // Update notice / Aviso de actualización
-        if let Some(ref version) = self.update_available {
-            let label = t("update_available").replace("{}", version);
-            let open_btn = button(
-                container(
-                    text(label)
-                        .size(12)
-                        .wrapping(iced::widget::text::Wrapping::None)
-                        .font(iced::Font {
-                            weight: iced::font::Weight::ExtraBold,
-                            ..NUNITO
-                        }),
-                )
-                .width(Length::Fill)
-                .align_x(Alignment::Center),
-            )
-            .width(Length::Fill)
-            .padding(padding(8.0, 10.0, 8.0, 10.0))
-            .style(primary_button_style)
-            .on_press(Message::OpenUpdateLink);
-
-            let dismiss_btn = button(
-                container(text("×").size(16).color(SUBTEXT).font(NUNITO))
-                    .width(24)
-                    .height(24)
-                    .align_x(Alignment::Center)
-                    .align_y(Alignment::Center),
-            )
-            .padding(0)
-            .style(|_: &Theme, status: button::Status| button::Style {
-                background: Some(iced::Background::Color(match status {
-                    button::Status::Hovered | button::Status::Pressed => color_with_alpha(TEXT, 0.08),
-                    _ => Color::TRANSPARENT,
-                })),
-                border: iced::Border {
-                    radius: 14.0.into(),
-                    ..Default::default()
-                },
-                text_color: TEXT,
-                ..Default::default()
-            })
-            .on_press(Message::DismissUpdate);
-
-            sidebar_col.push(
-                container(row![open_btn, dismiss_btn].spacing(2).align_y(Alignment::Center))
-                    .padding(padding(0.0, 6.0, 12.0, 10.0))
-                    .width(Length::Fill)
+        let mut list: Vec<Element<_>> = Vec::new();
+        if matches(
+            self.profile.name(),
+            "perfil profile cuenta account avatar foto photo idioma language",
+        ) {
+            list.push(self.profile_entry());
+        }
+        for group in NAV_GROUPS {
+            let entries: Vec<Element<_>> = group
+                .iter()
+                .filter(|item| matches(&t(item.label), item.keywords))
+                .map(|item| self.nav_entry(item))
+                .collect();
+            if entries.is_empty() {
+                continue;
+            }
+            if !list.is_empty() && !searching {
+                list.push(space::vertical().height(12).into());
+            }
+            list.push(column(entries).spacing(2).into());
+        }
+        if list.is_empty() {
+            list.push(
+                container(text(t("sidebar_no_results")).size(12).color(SUBTEXT))
+                    .padding(padding(8.0, 12.0, 0.0, 12.0))
                     .into(),
             );
         }
 
-        sidebar_col.push(footer.into());
+        // The list scrolls when the window is short / La lista se desplaza si la ventana es baja
+        let nav = scrollable(column(list).spacing(2).padding(padding(0.0, 10.0, 10.0, 10.0)))
+            .direction(scrollable::Direction::Vertical(
+                scrollable::Scrollbar::new().width(4).scroller_width(4).margin(2),
+            ))
+            .height(Length::Fill);
 
-        container(column(sidebar_col).spacing(0))
-            .width(200)
+        let mut bottom: Vec<Element<_>> = Vec::new();
+        if let Some(ref version) = self.update_available {
+            bottom.push(self.update_notice(version));
+        }
+        bottom.push(
+            container(
+                column![
+                    text(concat!("v", env!("CARGO_PKG_VERSION")))
+                        .size(10)
+                        .color(SUBTEXT)
+                        .font(NUNITO),
+                    text("by Besori").size(11).color(SUBTEXT).font(NUNITO),
+                ]
+                .spacing(4),
+            )
+            .padding(padding(8.0, 0.0, 16.0, 20.0))
+            .width(Length::Fill)
+            .into(),
+        );
+
+        let brand = container(
+            row![
+                image(self.logo.clone()).width(35).height(35),
+                text("HyprDesk").size(17).color(TEXT).font(iced::Font {
+                    weight: iced::font::Weight::ExtraBold,
+                    ..NUNITO
+                }),
+            ]
+            .spacing(10)
+            .align_y(Alignment::Center),
+        )
+        .padding(padding(20.0, 16.0, 6.0, 16.0))
+        .width(Length::Fill);
+
+        container(column![brand, search, nav, column(bottom)])
+            .width(widgets::SIDEBAR_WIDTH)
             .height(Length::Fill)
             .style(|_| container::Style {
                 background: Some(iced::Background::Color(SIDEBAR)),
                 ..Default::default()
             })
+            .into()
+    }
+
+    fn profile_entry(&self) -> Element<'_, Message> {
+        let active = self.page == Page::Profile;
+        let avatar: Element<_> = match self.profile.avatar() {
+            Some(handle) => image(handle.clone()).width(34).height(34).into(),
+            None => container(widgets::icon_svg(widgets::Icon::Person, 18.0, Color::WHITE))
+                .width(34)
+                .height(34)
+                .align_x(Alignment::Center)
+                .align_y(Alignment::Center)
+                .style(|_| container::Style {
+                    background: Some(iced::Background::Color(Color::from_rgb8(0x8E, 0x8E, 0x93))),
+                    border: iced::Border {
+                        radius: 17.0.into(),
+                        ..Default::default()
+                    },
+                    ..Default::default()
+                })
+                .into(),
+        };
+        let content = row![
+            avatar,
+            column![
+                text(self.profile.name()).size(14).color(TEXT).font(nav_font(active)),
+                text(t("nav_profile")).size(11).color(SUBTEXT).font(NUNITO),
+            ]
+            .spacing(0),
+        ]
+        .spacing(10)
+        .align_y(Alignment::Center);
+        button(sunken_pill(active, PROFILE_HEIGHT, content.into()))
+            .width(Length::Fill)
+            .padding(0)
+            .style(move |_, status| nav_style(active, status))
+            .on_press(Message::Navigate(Page::Profile))
+            .into()
+    }
+
+    fn nav_entry(&self, item: &NavItem) -> Element<'_, Message> {
+        let active = self.page == item.page;
+        let fill = item.color;
+        let tile = container(widgets::icon_svg(item.icon, 14.0, Color::WHITE))
+            .width(28)
+            .height(28)
+            .align_x(Alignment::Center)
+            .align_y(Alignment::Center)
+            .style({
+                move |_| container::Style {
+                    background: Some(iced::Background::Color(fill)),
+                    border: iced::Border {
+                        radius: 14.0.into(),
+                        ..Default::default()
+                    },
+                    ..Default::default()
+                }
+            });
+        let content = row![tile, text(t(item.label)).size(14).color(TEXT).font(nav_font(active)),]
+            .spacing(10)
+            .align_y(Alignment::Center);
+        nav_button(content.into(), active, Message::Navigate(item.page))
+    }
+
+    fn update_notice(&self, version: &str) -> Element<'_, Message> {
+        let label = t("update_available").replace("{}", version);
+        let open_btn = button(
+            container(
+                text(label)
+                    .size(12)
+                    .wrapping(iced::widget::text::Wrapping::None)
+                    .font(iced::Font {
+                        weight: iced::font::Weight::ExtraBold,
+                        ..NUNITO
+                    }),
+            )
+            .width(Length::Fill)
+            .align_x(Alignment::Center),
+        )
+        .width(Length::Fill)
+        .padding(padding(8.0, 10.0, 8.0, 10.0))
+        .style(primary_button_style)
+        .on_press(Message::OpenUpdateLink);
+
+        let dismiss_btn = button(
+            container(text("×").size(16).color(SUBTEXT).font(NUNITO))
+                .width(24)
+                .height(24)
+                .align_x(Alignment::Center)
+                .align_y(Alignment::Center),
+        )
+        .padding(0)
+        .style(|_: &Theme, status: button::Status| button::Style {
+            background: Some(iced::Background::Color(match status {
+                button::Status::Hovered | button::Status::Pressed => color_with_alpha(TEXT, 0.08),
+                _ => Color::TRANSPARENT,
+            })),
+            border: iced::Border {
+                radius: 14.0.into(),
+                ..Default::default()
+            },
+            text_color: TEXT,
+            ..Default::default()
+        })
+        .on_press(Message::DismissUpdate);
+
+        container(row![open_btn, dismiss_btn].spacing(2).align_y(Alignment::Center))
+            .padding(padding(10.0, 6.0, 4.0, 10.0))
+            .width(Length::Fill)
             .into()
     }
 
@@ -493,20 +571,145 @@ impl App {
     }
 }
 
-// Sunken pill for the active page / Píldora hundida para la página activa
-const NAV_ITEM_HEIGHT: f32 = 38.0;
+// ── Sidebar items / Elementos de la barra lateral ────────────
 
-fn sunken_pill<'a, Message: 'a>(active: bool, content: Element<'a, Message>) -> Element<'a, Message> {
+struct NavItem {
+    page: Page,
+    icon: widgets::Icon,
+    label: &'static str,
+    color: Color,
+    // Extra search words in both languages / Palabras de búsqueda extra en los dos idiomas
+    keywords: &'static str,
+}
+
+const fn rgb(r: u8, g: u8, b: u8) -> Color {
+    Color::from_rgb8(r, g, b)
+}
+
+const NAV_GROUPS: [&[NavItem]; 3] = [
+    &[
+        NavItem {
+            page: Page::Brightness,
+            icon: widgets::Icon::Sun,
+            label: "nav_brightness",
+            color: rgb(0xFF, 0x9F, 0x0A),
+            keywords: "brillo brightness noche night temperatura temperature luz light",
+        },
+        NavItem {
+            page: Page::Monitors,
+            icon: widgets::Icon::Monitor,
+            label: "nav_monitors",
+            color: rgb(0x0A, 0x84, 0xFF),
+            keywords: "pantalla display resolución resolution escala scale hz",
+        },
+    ],
+    &[
+        NavItem {
+            page: Page::Appearance,
+            icon: widgets::Icon::Palette,
+            label: "nav_appearance",
+            color: rgb(0x1C, 0x1C, 0x1E),
+            keywords: "tema theme oscuro dark claro light borde border color desenfoque blur sombra shadow",
+        },
+        NavItem {
+            page: Page::Opacity,
+            icon: widgets::Icon::Eye,
+            label: "nav_opacity",
+            color: rgb(0x5E, 0x5C, 0xE6),
+            keywords: "transparencia transparency opacidad opacity",
+        },
+    ],
+    &[
+        NavItem {
+            page: Page::Sound,
+            icon: widgets::Icon::Volume,
+            label: "nav_sound",
+            color: rgb(0xFF, 0x37, 0x5F),
+            keywords: "sonido sound volumen volume altavoces speakers cascos headphones micrófono microphone audio",
+        },
+        NavItem {
+            page: Page::System,
+            icon: widgets::Icon::Info,
+            label: "nav_system",
+            color: rgb(0x63, 0x63, 0x66),
+            keywords: "equipo computer sistema system acerca about cpu gpu memoria memory disco disk",
+        },
+    ],
+];
+
+const NAV_ITEM_HEIGHT: f32 = 38.0;
+const SEARCH_HEIGHT: f32 = 32.0;
+const PROFILE_HEIGHT: f32 = 50.0;
+
+fn nav_font(active: bool) -> iced::Font {
+    iced::Font {
+        weight: if active {
+            iced::font::Weight::ExtraBold
+        } else {
+            iced::font::Weight::Semibold
+        },
+        ..NUNITO
+    }
+}
+
+fn nav_style(active: bool, status: button::Status) -> button::Style {
+    button::Style {
+        background: Some(iced::Background::Color(
+            if !active && matches!(status, button::Status::Hovered) {
+                color_with_alpha(TEXT, 0.05)
+            } else {
+                Color::TRANSPARENT
+            },
+        )),
+        border: iced::Border {
+            radius: 20.0.into(),
+            ..Default::default()
+        },
+        text_color: TEXT,
+        ..Default::default()
+    }
+}
+
+fn nav_button<'a>(content: Element<'a, Message>, active: bool, on_press: Message) -> Element<'a, Message> {
+    button(sunken_pill(active, NAV_ITEM_HEIGHT, content))
+        .width(Length::Fill)
+        .padding(0)
+        .style(move |_, status| nav_style(active, status))
+        .on_press(on_press)
+        .into()
+}
+
+fn sidebar_search_style(_theme: &Theme, status: text_input::Status) -> text_input::Style {
+    text_input::Style {
+        background: iced::Background::Color(Color::TRANSPARENT),
+        border: iced::Border {
+            radius: (SEARCH_HEIGHT / 2.0).into(),
+            width: 1.0,
+            color: if matches!(status, text_input::Status::Focused { .. }) {
+                color_with_alpha(ACCENT, 0.5)
+            } else {
+                Color::TRANSPARENT
+            },
+        },
+        icon: SUBTEXT,
+        placeholder: SUBTEXT,
+        value: TEXT,
+        selection: color_with_alpha(ACCENT, 0.3),
+    }
+}
+
+// Sunken pill for the active page / Píldora hundida para la página activa
+fn sunken_pill<'a, Message: 'a>(active: bool, height: f32, content: Element<'a, Message>) -> Element<'a, Message> {
     const STEPS: usize = 5;
     if !active {
         return container(content)
             .padding(padding(5.0, 12.0, 5.0, 6.0))
-            .height(NAV_ITEM_HEIGHT)
+            .height(height)
             .align_y(Alignment::Center)
             .width(Length::Fill)
             .into();
     }
-
+    // Opaque colors look the same on any GPU / Los colores opacos se ven igual en cualquier GPU
     let fill_color = mix(SIDEBAR, TEXT, 0.02);
     let inner = STEPS as f32;
     let mut pill: Element<'a, Message> = container(content)
@@ -517,16 +720,12 @@ fn sunken_pill<'a, Message: 'a>(active: bool, content: Element<'a, Message>) -> 
         .into();
     for step in (0..STEPS).rev() {
         let fade = 1.0 - step as f32 / STEPS as f32;
-        let radius = (NAV_ITEM_HEIGHT / 2.0 - step as f32).max(0.0);
+        let radius = (height / 2.0 - step as f32).max(0.0);
         let fill = (step == 0).then_some(iced::Background::Color(fill_color));
         pill = container(pill)
             .padding(1)
             .width(Length::Fill)
-            .height(if step == 0 {
-                Length::Fixed(NAV_ITEM_HEIGHT)
-            } else {
-                Length::Fill
-            })
+            .height(if step == 0 { Length::Fixed(height) } else { Length::Fill })
             .style(move |_| container::Style {
                 background: fill,
                 border: iced::Border {

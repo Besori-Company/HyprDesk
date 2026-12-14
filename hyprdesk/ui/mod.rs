@@ -2,6 +2,7 @@
 // Interfaz: estructura de la app, páginas y widgets compartidos.
 
 mod app;
+mod background;
 mod debounced;
 mod pages;
 mod shared;

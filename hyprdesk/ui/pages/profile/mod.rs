@@ -194,6 +194,14 @@ impl Profile {
         self.photo_crop.as_ref().map(PhotoCrop::view)
     }
 
+    pub fn avatar(&self) -> Option<&image::Handle> {
+        self.avatar_handle.as_ref()
+    }
+
+    pub fn name(&self) -> &str {
+        &self.display_name
+    }
+
     // ── View / Vista ─────────────────────────────────────────
 
     pub fn view(&self) -> Element<'_, Message> {

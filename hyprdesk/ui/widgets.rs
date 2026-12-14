@@ -28,6 +28,10 @@ pub enum Icon {
     Grid,
     Thermometer,
     Palette,
+    Volume,
+    VolumeOff,
+    Mic,
+    Search,
     Image,
     Info,
 }
@@ -51,6 +55,10 @@ impl Icon {
             Icon::Grid => include_bytes!("../../assets/icons/grid.svg"),
             Icon::Thermometer => include_bytes!("../../assets/icons/thermometer.svg"),
             Icon::Palette => include_bytes!("../../assets/icons/palette.svg"),
+            Icon::Volume => include_bytes!("../../assets/icons/volume.svg"),
+            Icon::VolumeOff => include_bytes!("../../assets/icons/volume-off.svg"),
+            Icon::Mic => include_bytes!("../../assets/icons/mic.svg"),
+            Icon::Search => include_bytes!("../../assets/icons/search.svg"),
             Icon::Image => include_bytes!("../../assets/icons/image.svg"),
             Icon::Info => include_bytes!("../../assets/icons/info.svg"),
         }
@@ -61,6 +69,32 @@ impl Icon {
 
 // Max content width, centered on big screens / Ancho máximo del contenido, centrado en pantallas grandes
 pub const CONTENT_MAX_WIDTH: f32 = 860.0;
+
+pub const SIDEBAR_WIDTH: f32 = 220.0;
+// Rows stack below this / Las filas se apilan por debajo
+const NARROW_BELOW: f32 = 620.0;
+// Page and row padding / Margen de página y fila
+const ROW_SIDES: f32 = 68.0 + 32.0;
+
+// Page area width / Ancho de la zona de páginas
+static CONTENT_WIDTH: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(u32::MAX);
+
+pub fn set_window_width(width: f32) {
+    let content = (width - SIDEBAR_WIDTH - 1.0).max(0.0) as u32;
+    CONTENT_WIDTH.store(content, std::sync::atomic::Ordering::Relaxed);
+}
+
+pub fn content_width() -> f32 {
+    (CONTENT_WIDTH.load(std::sync::atomic::Ordering::Relaxed) as f32).min(CONTENT_MAX_WIDTH)
+}
+
+pub fn narrow() -> bool {
+    content_width() < NARROW_BELOW
+}
+
+pub fn control_room() -> f32 {
+    (content_width() - ROW_SIDES).max(120.0)
+}
 
 pub fn page_content<'a, Message: 'a>(children: Vec<Element<'a, Message>>) -> Element<'a, Message> {
     container(
@@ -295,6 +329,79 @@ pub fn ghost_button<'a, Message: Clone + 'a>(label: impl Into<String>, on_press:
     }))
     .style(ghost_button_style)
     .padding(padding(8.0, 14.0, 8.0, 14.0))
+    .on_press(on_press)
+    .into()
+}
+
+// The index tells cut labels apart / El índice distingue las etiquetas cortadas
+#[derive(Clone, PartialEq, Eq)]
+struct DropdownItem {
+    index: usize,
+    label: String,
+}
+
+impl std::fmt::Display for DropdownItem {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.label)
+    }
+}
+
+const DROPDOWN_TEXT: f32 = 14.0;
+
+// pick_list cannot turn wrapping off / pick_list no permite quitar el salto de línea
+fn fit_label(label: &str, width: f32) -> String {
+    let room = ((width - 40.0) / (DROPDOWN_TEXT * 0.52)).max(4.0) as usize;
+    if label.chars().count() <= room {
+        return label.to_string();
+    }
+    let cut: String = label.chars().take(room - 1).collect();
+    format!("{}…", cut.trim_end())
+}
+
+pub fn dropdown<'a, Message: Clone + 'a>(
+    labels: Vec<String>,
+    selected: Option<usize>,
+    width: f32,
+    on_select: impl Fn(usize) -> Message + 'a,
+) -> Element<'a, Message> {
+    let width = width.min(control_room());
+    let items: Vec<DropdownItem> = labels
+        .iter()
+        .enumerate()
+        .map(|(index, label)| DropdownItem {
+            index,
+            label: fit_label(label, width),
+        })
+        .collect();
+    let current = selected.and_then(|index| items.get(index).cloned());
+    iced::widget::pick_list(items, current, move |chosen: DropdownItem| on_select(chosen.index))
+        .width(width)
+        .text_size(DROPDOWN_TEXT)
+        .style(pick_list_style)
+        .menu_style(menu_style)
+        .into()
+}
+
+pub fn icon_button<'a, Message: Clone + 'a>(icon: Icon, color: Color, on_press: Message) -> Element<'a, Message> {
+    button(
+        container(icon_svg(icon, 16.0, color))
+            .width(30)
+            .height(30)
+            .align_x(Alignment::Center)
+            .align_y(Alignment::Center),
+    )
+    .padding(0)
+    .style(|_, status| button::Style {
+        background: Some(iced::Background::Color(match status {
+            button::Status::Hovered | button::Status::Pressed => color_with_alpha(TEXT, 0.08),
+            _ => color_with_alpha(TEXT, 0.04),
+        })),
+        border: iced::Border {
+            radius: 15.0.into(),
+            ..Default::default()
+        },
+        ..Default::default()
+    })
     .on_press(on_press)
     .into()
 }

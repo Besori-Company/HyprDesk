@@ -61,6 +61,12 @@ pub fn debug_log(message: &str) {
     }
 }
 
+pub fn read_trimmed(path: impl AsRef<std::path::Path>) -> String {
+    std::fs::read_to_string(path)
+        .map(|text| text.trim().to_string())
+        .unwrap_or_default()
+}
+
 // Waits for the child in the background so it leaves no zombie / Espera al hijo en segundo plano para que no quede zombi
 pub fn wait_in_background(child: std::io::Result<std::process::Child>) {
     if let Ok(mut child) = child {

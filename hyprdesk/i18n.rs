@@ -40,6 +40,42 @@ fn strings(lang: &str) -> &'static HashMap<&'static str, &'static str> {
             table.insert("nav_opacity", "Opacidad");
             table.insert("nav_appearance", "Apariencia");
             table.insert("nav_profile", "Perfil");
+            table.insert("sidebar_search", "Buscar");
+            table.insert("sidebar_no_results", "Sin resultados");
+            table.insert("nav_sound", "Sonido");
+            table.insert(
+                "sound_missing",
+                "No hay servidor de sonido, instala PipeWire o PulseAudio",
+            );
+            table.insert("section_output", "Salida");
+            table.insert("section_input", "Entrada");
+            table.insert("row_output_device", "Altavoces o cascos");
+            table.insert("row_input_device", "Micrófono");
+            table.insert("row_volume", "Volumen");
+            table.insert("section_apps", "Aplicaciones");
+            table.insert("sound_no_apps", "Ninguna aplicación está sonando");
+            table.insert("toast_sound_failed", "No se pudo cambiar el sonido");
+            table.insert("nav_system", "Equipo");
+            table.insert("label_version", "Versión");
+            table.insert("row_model", "Equipo");
+            table.insert("row_hostname", "Nombre");
+            table.insert("unit_cores", "núcleos");
+            table.insert("label_up_to", "hasta");
+            table.insert("label_config_in", "configuración en");
+            table.insert("btn_copy_report", "Copiar informe");
+            table.insert("toast_report_copied", "Informe copiado, sin tu nombre ni el del equipo");
+            table.insert("row_cpu", "Procesador");
+            table.insert("unit_threads", "hilos");
+            table.insert("row_gpu", "Gráficos");
+            table.insert("row_memory", "Memoria");
+            table.insert("row_disk", "Disco de arranque");
+            table.insert("row_battery", "Batería");
+            table.insert("battery_charging", "cargando");
+            table.insert("row_kernel", "Kernel");
+            table.insert("row_uptime", "Encendido");
+            table.insert("row_monitors", "Pantallas");
+            table.insert("detail_in_use", "en uso");
+            table.insert("detail_used", "ocupado");
             table.insert("title_brightness", "Brillo y modo noche");
             table.insert("title_monitors", "Monitores");
             table.insert("title_opacity", "Opacidad de ventanas");
@@ -252,6 +288,42 @@ fn strings(lang: &str) -> &'static HashMap<&'static str, &'static str> {
             table.insert("nav_opacity", "Opacity");
             table.insert("nav_appearance", "Appearance");
             table.insert("nav_profile", "Profile");
+            table.insert("sidebar_search", "Search");
+            table.insert("sidebar_no_results", "No results");
+            table.insert("nav_sound", "Sound");
+            table.insert("sound_missing", "No sound server found, install PipeWire or PulseAudio");
+            table.insert("section_output", "Output");
+            table.insert("section_input", "Input");
+            table.insert("row_output_device", "Speakers or headphones");
+            table.insert("row_input_device", "Microphone");
+            table.insert("row_volume", "Volume");
+            table.insert("section_apps", "Apps");
+            table.insert("sound_no_apps", "No app is playing sound");
+            table.insert("toast_sound_failed", "Could not change the sound");
+            table.insert("nav_system", "Computer");
+            table.insert("label_version", "Version");
+            table.insert("row_model", "Computer");
+            table.insert("row_hostname", "Name");
+            table.insert("unit_cores", "cores");
+            table.insert("label_up_to", "up to");
+            table.insert("label_config_in", "config in");
+            table.insert("btn_copy_report", "Copy report");
+            table.insert(
+                "toast_report_copied",
+                "Report copied, without your name or the computer's",
+            );
+            table.insert("row_cpu", "Processor");
+            table.insert("unit_threads", "threads");
+            table.insert("row_gpu", "Graphics");
+            table.insert("row_memory", "Memory");
+            table.insert("row_disk", "Startup disk");
+            table.insert("row_battery", "Battery");
+            table.insert("battery_charging", "charging");
+            table.insert("row_kernel", "Kernel");
+            table.insert("row_uptime", "Uptime");
+            table.insert("row_monitors", "Displays");
+            table.insert("detail_in_use", "in use");
+            table.insert("detail_used", "used");
             table.insert("title_brightness", "Brightness & night mode");
             table.insert("title_monitors", "Monitors");
             table.insert("title_opacity", "Window Opacity");
